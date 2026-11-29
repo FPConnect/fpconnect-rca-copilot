@@ -28,6 +28,37 @@ python analise_logs_sinteticos.py
 
 O programa cria `os_sinteticas.csv` e imprime métricas. Colunas: `order_id`, `asset_id`, `opened_at`, `closed_at`, `category`, `action`. Os dados são gerados, não extraídos.
 
+## Cruzamento de logs de eventos com as ordens de serviço (29/11/2026)
+
+**Pergunta.** Conhecer o identificador do ativo e a hora de um evento basta para vinculá-lo a uma única OS? Para isolar essa questão, o exemplo gera em memória um log com um evento 30 minutos após a abertura de cada OS e um controle negativo de um ativo sem OS. Nenhum evento vem de equipamento de campo. O identificador da OS de origem só participa da validação; a busca usa exclusivamente ativo e horário. A janela inclui a abertura e exclui o instante de fechamento.
+
+Depois de executar o gerador acima, salve o trecho como `vincular.py` ao lado do CSV e execute `python vincular.py` (Python 3.10+, sem bibliotecas externas):
+
+```python
+import csv
+from datetime import datetime, timedelta
+from pathlib import Path
+from collections import Counter
+
+with Path(__file__).with_name("os_sinteticas.csv").open(encoding="utf-8") as f:
+    orders = [(r["order_id"], r["asset_id"], datetime.fromisoformat(r["opened_at"]),
+               datetime.fromisoformat(r["closed_at"])) for r in csv.DictReader(f)]
+assert len(orders) == len({o[0] for o in orders}) == 100
+# Relógio sintético comum. Eventos com origem conhecida apenas para validação.
+events = [(asset, start + timedelta(minutes=30), oid) for oid, asset, start, end in orders]
+events.append(("SYN-SEM-OS", orders[0][2], None))
+counts = Counter()
+for asset, time, origin in events:
+    candidates = [oid for oid, a, start, end in orders if a == asset and start <= time < end]
+    assert origin in candidates if origin is not None else not candidates
+    counts["sem vínculo" if not candidates else "único" if len(candidates) == 1 else "ambíguo"] += 1
+print(dict(sorted(counts.items())))
+```
+
+**Resultado reproduzido:** 98 eventos com vínculo único, 2 ambíguos e 1 sem vínculo (101 no total). Os dois ambíguos caíram em janelas sobrepostas do mesmo ativo; o controle negativo ficou sem vínculo. A aplicação operacional é separar vínculos ambíguos para revisão em vez de atribuir silenciosamente um alerta à primeira OS encontrada. Vínculo temporal, mesmo único, não é evidência de causa da falha.
+
+**Limites do ensaio:** o log foi construído a partir das próprias OS para testar a regra, não para medir sua acurácia em campo. Os relógios estão alinhados por construção, sem atrasos, fusos conflitantes, perda de eventos ou erros de inventário. Não extrapolar as proporções observadas para uma frota real. O teste não exige texto livre, números de série reais, identificadores de pacientes ou arquivos de fabricantes.
+
 ## Limites e próxima validação
 Dados reais demandariam autorização, governança de acesso, minimização de informações, segregação entre organizações, alinhamento sobre conceitos de SLA e análise de confidencialidade/transferências internacionais. Registros duplicados, mudanças de identificação do ativo e descrições genéricas podem produzir falsos candidatos a reincidência. Conclusões técnicas requerem revisão por profissional qualificado; nenhuma recomendação de intervenção física ou clínica é gerada.
 
