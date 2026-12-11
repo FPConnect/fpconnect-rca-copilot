@@ -11,25 +11,26 @@ import AuthGuard from "@/components/AuthGuard";
 import LanguageRuntime from "@/components/LanguageRuntime";
 import ThemeBootstrap from "@/components/ThemeBootstrap";
 import { APP_NAME } from "@/lib/brand";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://fpconnect.tec.br";
+import { SITE_URL as siteUrl, organizationJsonLd } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `${APP_NAME} | Inteligência operacional para a saúde`,
+  title: `${APP_NAME} | Copiloto de diagnóstico para RM e TC`,
   description:
-    "Dados, histórico técnico e contexto operacional para decisões mais rápidas e confiáveis em tecnologia para a saúde.",
+    "OPSPECTA: copiloto de diagnóstico para ressonância magnética e tomografia. Suas ordens de serviço e códigos de erro apontam a causa provável. Teste grátis com 20 OS.",
   applicationName: APP_NAME,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "pt_BR",
     siteName: APP_NAME,
-    title: `${APP_NAME} | Performance de tecnologia em saúde`,
-    description: "Inteligência operacional para equipes de engenharia clínica, assistência técnica e TI em saúde.",
-    images: [{ url: "/brand/opspecta-hero.png", width: 1672, height: 941, alt: `${APP_NAME} - Inteligência operacional para a saúde` }],
+    url: "/",
+    title: `${APP_NAME} | Copiloto de diagnóstico para RM e TC`,
+    description: "Suas OS e códigos de erro apontam a causa provável da falha em RM e TC. Um engenheiro revisa antes de valer.",
+    images: [{ url: "/brand/opspecta-hero.png", width: 1672, height: 941, alt: `${APP_NAME} - Copiloto de diagnóstico para RM e TC` }],
   },
   robots: { index: true, follow: true },
+  verification: { google: "d9rudtZ0yhQ2R647hmNxKq0jFs6R9Pihe_8eJvf9njA" },
 };
 
 export default function RootLayout({
@@ -40,6 +41,10 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <ThemeBootstrap />
         <AuthProvider>
           <AuthGuard>

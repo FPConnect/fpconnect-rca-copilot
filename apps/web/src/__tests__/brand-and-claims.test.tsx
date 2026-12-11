@@ -37,7 +37,7 @@ describe("display name and commercial claims", () => {
       expect(wordmark).toHaveClass("brand-wordmark");
       expect(wordmark).toHaveTextContent("OPSPECTA");
     });
-    expect(screen.getByRole("heading", { level: 1, name: "Transforme ordens de serviço em prioridades de ação" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Suas OS e códigos de erro apontam a causa provável da falha" })).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner]")).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner] img"))
       .toHaveAttribute("src", expect.stringContaining("opspecta-brand-banner.jpg"));
@@ -72,7 +72,7 @@ describe("display name and commercial claims", () => {
     expect(screen.getByRole("button", { name: /^Metrics pilot Recommended offer$/ })).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner] img"))
       .toHaveAttribute("src", expect.stringContaining("opspecta-brand-banner-en.png"));
-    expect(screen.getByAltText("OPSPECTA - Operational intelligence for healthcare"))
+    expect(screen.getByAltText("OPSPECTA - Diagnostic copilot for MRI and CT"))
       .toBeInTheDocument();
     expect(screen.queryByText(/per month/i)).not.toBeInTheDocument();
   });
@@ -104,11 +104,11 @@ describe("display name and commercial claims", () => {
     render(<DiagnosticPage />);
     fireEvent.click(screen.getByRole("button", { name: "EN" }));
     expect(screen.getByRole("heading", { name: "Find failure patterns before spending more on maintenance." })).toBeInTheDocument();
-    expect(screen.getAllByLabelText("OPSPECTA - Operational intelligence for healthcare").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("OPSPECTA - Diagnostic copilot for MRI and CT").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "PT" }));
     expect(screen.getByRole("heading", { name: "Encontre padrões de falha antes de investir em mais manutenção." })).toBeInTheDocument();
-    expect(screen.getAllByLabelText("OPSPECTA - Inteligência operacional para a saúde").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("OPSPECTA - Copiloto de diagnóstico para RM e TC").length).toBeGreaterThan(0);
   });
 
   it("keeps the illustrative-data and privacy caveats on the detailed demonstration page", () => {

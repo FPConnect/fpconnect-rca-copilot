@@ -166,7 +166,7 @@ export default function SolucoesPage() {
         </div>
       </section>
       <footer className="border-t border-slate-200 bg-white px-5 py-8 text-sm text-slate-600 sm:px-8">
-        <div className="mx-auto max-w-[1120px]">© {new Date().getFullYear()} OPSPECTA · Inteligência operacional para a saúde.</div>
+        <div className="mx-auto max-w-[1120px]">© {new Date().getFullYear()} OPSPECTA · Copiloto de diagnóstico para RM e TC.</div>
       </footer>
     </main>
   );
