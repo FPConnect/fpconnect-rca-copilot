@@ -128,11 +128,13 @@ jobs:
       - name: Verify staged deployment
         run: curl --fail --silent --show-error --retry 5 "${{ steps.deploy.outputs.url }}/login" > /dev/null
 
-      - name: Update public aliases
+      # Promover aplica todos os domínios de produção do projeto do jeito que estão
+      # configurados no Vercel (www.opspecta.com.br no ar e os redirecionamentos 308
+      # de opspecta.com.br e fpconnect.tec.br). Um "alias set" por domínio passava por
+      # cima desses redirecionamentos e deixava www.opspecta.com.br na versão antiga.
+      - name: Promote to production domains
         shell: bash
-        run: |
-          vercel alias set "${{ steps.deploy.outputs.url }}" www.fpconnect.tec.br --scope=fpconnects-projects
-          vercel alias set "${{ steps.deploy.outputs.url }}" fpconnect.tec.br --scope=fpconnects-projects
+        run: vercel promote "${{ steps.deploy.outputs.url }}" --yes --timeout=5m --scope=fpconnects-projects
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
