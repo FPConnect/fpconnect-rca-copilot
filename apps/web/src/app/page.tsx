@@ -32,12 +32,12 @@ const planOrder: PlanKey[] = ["basic", "premium", "vip", "consultoria"];
 const copy = {
   pt: {
     languageLabel: "Selecionar idioma",
-    brandTagline: "Copiloto de diagnóstico para RM e TC",
+    brandTagline: "Copiloto de diagnóstico para equipamentos médicos",
     heroAlt: "Profissional de tecnologia em saúde analisando indicadores operacionais anonimizados",
-    badge: "Copiloto de diagnóstico para RM e TC",
+    badge: "Copiloto de diagnóstico para equipamentos médicos",
     headline: "Suas OS e códigos de erro apontam a causa provável da falha",
     subtitle:
-      `A resposta para a próxima falha da sua RM ou TC muitas vezes já está escrita numa OS antiga. O técnico digita o código de erro ou o sintoma e o ${APP_NAME} mostra as causas que já resolveram casos parecidos no seu parque, cada uma ligada à OS de origem. Um engenheiro revisa antes de valer.`,
+      `A resposta para a próxima falha de um equipamento médico, de qualquer tipo e marca (monitor, ventilador, raio-X, ultrassom, RM, TC…), muitas vezes já está escrita numa OS antiga. O técnico digita o código de erro ou o sintoma e o ${APP_NAME} mostra as causas que já resolveram casos parecidos no seu parque, cada uma ligada à OS de origem. Um engenheiro revisa antes de valer.`,
     cta: "Conversar sobre o piloto",
     secondaryCta: "Acessar plataforma",
     resourceCta: "Checklist gratuito de OS",
@@ -132,12 +132,12 @@ const copy = {
   },
   en: {
     languageLabel: "Select language",
-    brandTagline: "Diagnostic copilot for MRI and CT",
+    brandTagline: "Diagnostic copilot for medical equipment",
     heroAlt: "Healthcare technology professional reviewing anonymized operational indicators",
-    badge: "Diagnostic copilot for MRI and CT",
+    badge: "Diagnostic copilot for medical equipment",
     headline: "Your work orders and error codes point to the likely cause",
     subtitle:
-      `The answer to your next MRI or CT failure is often already written in an old work order. The engineer types the error code or symptom and ${APP_NAME} shows the causes that solved similar cases in your own fleet, each linked to the source work order. An engineer reviews before it counts.`,
+      `The answer to your next medical equipment failure, any type and brand (monitors, ventilators, X-ray, ultrasound, MRI, CT…), is often already written in an old work order. The engineer types the error code or symptom and ${APP_NAME} shows the causes that solved similar cases in your own fleet, each linked to the source work order. An engineer reviews before it counts.`,
     cta: "Discuss the pilot",
     secondaryCta: "Access platform",
     resourceCta: "Free work-order checklist (PT)",
