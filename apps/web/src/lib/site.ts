@@ -1,0 +1,43 @@
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://fpconnect.tec.br").replace(/\/$/, "");
+
+export const LINKEDIN_URL = "https://www.linkedin.com/company/opspecta";
+
+export const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "OPSPECTA",
+      alternateName: "Opspecta",
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/brand/opspecta-logo.png`,
+      image: `${SITE_URL}/brand/opspecta-hero.png`,
+      description:
+        "Copiloto de diagnóstico para RM e TC: ordens de serviço e códigos de erro apontam a causa provável. Empresa MedTech de Itajaí, SC.",
+      foundingDate: "2025",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Itajaí",
+        addressRegion: "SC",
+        addressCountry: "BR",
+      },
+      areaServed: "BR",
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: "+55-47-99678-9861",
+        contactType: "sales",
+        availableLanguage: ["Portuguese", "English"],
+      },
+      sameAs: [LINKEDIN_URL],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "OPSPECTA",
+      url: `${SITE_URL}/`,
+      inLanguage: "pt-BR",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};

@@ -32,12 +32,12 @@ const planOrder: PlanKey[] = ["basic", "premium", "vip", "consultoria"];
 const copy = {
   pt: {
     languageLabel: "Selecionar idioma",
-    brandTagline: "Inteligência operacional para a saúde",
+    brandTagline: "Copiloto de diagnóstico para RM e TC",
     heroAlt: "Profissional de tecnologia em saúde analisando indicadores operacionais anonimizados",
-    badge: "Inteligência de dados para operações MedTech",
-    headline: "Transforme ordens de serviço em prioridades de ação",
+    badge: "Copiloto de diagnóstico para RM e TC",
+    headline: "Suas OS e códigos de erro apontam a causa provável da falha",
     subtitle:
-      `${APP_NAME} organiza chamados, logs e histórico de equipamentos para apoiar triagem, revisão de hipóteses de causa raiz e acompanhamento de disponibilidade. A decisão técnica permanece com a equipe responsável.`,
+      `A resposta para a próxima falha da sua RM ou TC muitas vezes já está escrita numa OS antiga. O técnico digita o código de erro ou o sintoma e o ${APP_NAME} mostra as causas que já resolveram casos parecidos no seu parque, cada uma ligada à OS de origem. Um engenheiro revisa antes de valer.`,
     cta: "Conversar sobre o piloto",
     secondaryCta: "Acessar plataforma",
     resourceCta: "Checklist gratuito de OS",
@@ -132,12 +132,12 @@ const copy = {
   },
   en: {
     languageLabel: "Select language",
-    brandTagline: "Operational intelligence for healthcare",
+    brandTagline: "Diagnostic copilot for MRI and CT",
     heroAlt: "Healthcare technology professional reviewing anonymized operational indicators",
-    badge: "Data intelligence for MedTech operations",
-    headline: "Turn service records into priorities for action",
+    badge: "Diagnostic copilot for MRI and CT",
+    headline: "Your work orders and error codes point to the likely cause",
     subtitle:
-      `${APP_NAME} organizes service records, logs and equipment history to support triage, root-cause hypothesis review and availability tracking. Technical decisions remain with the responsible team.`,
+      `The answer to your next MRI or CT failure is often already written in an old work order. The engineer types the error code or symptom and ${APP_NAME} shows the causes that solved similar cases in your own fleet, each linked to the source work order. An engineer reviews before it counts.`,
     cta: "Discuss the pilot",
     secondaryCta: "Access platform",
     resourceCta: "Free work-order checklist (PT)",
