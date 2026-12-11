@@ -1,4 +1,5 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://fpconnect.tec.br").replace(/\/$/, "");
+// Domínio público oficial da marca. O fpconnect.tec.br redireciona para cá (configurado no Vercel).
+export const SITE_URL = "https://www.opspecta.com.br";
 
 export const LINKEDIN_URL = "https://www.linkedin.com/company/opspecta";
 

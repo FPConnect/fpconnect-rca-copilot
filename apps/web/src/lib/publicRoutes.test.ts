@@ -42,12 +42,12 @@ describe("OPSPECTA public marketing routes", () => {
     const entries = sitemap();
 
     expect(entries.map(({ url }) => url)).toEqual([
-      "https://fpconnect.tec.br/",
-      "https://fpconnect.tec.br/solucoes",
-      "https://fpconnect.tec.br/diagnostic",
-      "https://fpconnect.tec.br/recursos",
-      "https://fpconnect.tec.br/demonstracao",
-      "https://fpconnect.tec.br/ia-responsavel",
+      "https://www.opspecta.com.br/",
+      "https://www.opspecta.com.br/solucoes",
+      "https://www.opspecta.com.br/diagnostic",
+      "https://www.opspecta.com.br/recursos",
+      "https://www.opspecta.com.br/demonstracao",
+      "https://www.opspecta.com.br/ia-responsavel",
     ]);
     expect(entries.every(({ url }) => isPublicMarketingRoute(new URL(url).pathname))).toBe(true);
   });
@@ -56,8 +56,8 @@ describe("OPSPECTA public marketing routes", () => {
     const metadata = robots();
     const rule = Array.isArray(metadata.rules) ? metadata.rules[0] : metadata.rules;
 
-    expect(metadata.host).toBe("https://fpconnect.tec.br");
-    expect(metadata.sitemap).toBe("https://fpconnect.tec.br/sitemap.xml");
+    expect(metadata.host).toBe("https://www.opspecta.com.br");
+    expect(metadata.sitemap).toBe("https://www.opspecta.com.br/sitemap.xml");
     expect(rule.disallow).toContain("/dashboard");
     expect(rule.disallow).toContain("/api/");
   });
