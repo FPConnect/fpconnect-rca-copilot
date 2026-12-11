@@ -72,7 +72,7 @@ describe("display name and commercial claims", () => {
     expect(screen.getByRole("button", { name: /^Metrics pilot Recommended offer$/ })).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner] img"))
       .toHaveAttribute("src", expect.stringContaining("opspecta-brand-banner-en.png"));
-    expect(screen.getByAltText("OPSPECTA - Diagnostic copilot for MRI and CT"))
+    expect(screen.getByAltText("OPSPECTA - Diagnostic copilot for medical equipment"))
       .toBeInTheDocument();
     expect(screen.queryByText(/per month/i)).not.toBeInTheDocument();
   });
@@ -104,11 +104,11 @@ describe("display name and commercial claims", () => {
     render(<DiagnosticPage />);
     fireEvent.click(screen.getByRole("button", { name: "EN" }));
     expect(screen.getByRole("heading", { name: "Find failure patterns before spending more on maintenance." })).toBeInTheDocument();
-    expect(screen.getAllByLabelText("OPSPECTA - Diagnostic copilot for MRI and CT").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("OPSPECTA - Diagnostic copilot for medical equipment").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "PT" }));
     expect(screen.getByRole("heading", { name: "Encontre padrões de falha antes de investir em mais manutenção." })).toBeInTheDocument();
-    expect(screen.getAllByLabelText("OPSPECTA - Copiloto de diagnóstico para RM e TC").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("OPSPECTA - Copiloto de diagnóstico para equipamentos médicos").length).toBeGreaterThan(0);
   });
 
   it("keeps the illustrative-data and privacy caveats on the detailed demonstration page", () => {

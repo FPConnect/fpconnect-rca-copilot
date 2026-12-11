@@ -15,9 +15,9 @@ import { SITE_URL as siteUrl, organizationJsonLd } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `${APP_NAME} | Copiloto de diagnóstico para RM e TC`,
+  title: `${APP_NAME} | Copiloto de diagnóstico para equipamentos médicos`,
   description:
-    "OPSPECTA: copiloto de diagnóstico para ressonância magnética e tomografia. Suas ordens de serviço e códigos de erro apontam a causa provável. Teste grátis com 20 OS.",
+    "OPSPECTA: copiloto de diagnóstico para equipamentos médicos de qualquer tipo e marca. Suas ordens de serviço e códigos de erro apontam a causa provável. Teste grátis com 20 OS.",
   applicationName: APP_NAME,
   alternates: { canonical: "/" },
   openGraph: {
@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     siteName: APP_NAME,
     url: "/",
-    title: `${APP_NAME} | Copiloto de diagnóstico para RM e TC`,
-    description: "Suas OS e códigos de erro apontam a causa provável da falha em RM e TC. Um engenheiro revisa antes de valer.",
-    images: [{ url: "/brand/opspecta-hero.png", width: 1672, height: 941, alt: `${APP_NAME} - Copiloto de diagnóstico para RM e TC` }],
+    title: `${APP_NAME} | Copiloto de diagnóstico para equipamentos médicos`,
+    description: "Suas OS e códigos de erro apontam a causa provável da falha em qualquer equipamento médico. Um engenheiro revisa antes de valer.",
+    images: [{ url: "/brand/opspecta-hero.png", width: 1672, height: 941, alt: `${APP_NAME} - Copiloto de diagnóstico para equipamentos médicos` }],
   },
   robots: { index: true, follow: true },
   verification: { google: "d9rudtZ0yhQ2R647hmNxKq0jFs6R9Pihe_8eJvf9njA" },

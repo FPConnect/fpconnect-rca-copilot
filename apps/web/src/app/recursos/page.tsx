@@ -130,7 +130,7 @@ export default function RecursosPage() {
         </div>
       </section>
       <footer className="mx-auto max-w-[1080px] px-5 py-8 text-sm text-slate-600 sm:px-8">
-        © {new Date().getFullYear()} OPSPECTA · Copiloto de diagnóstico para RM e TC.
+        © {new Date().getFullYear()} OPSPECTA · Copiloto de diagnóstico para equipamentos médicos.
       </footer>
     </main>
   );
