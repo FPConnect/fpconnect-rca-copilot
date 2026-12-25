@@ -32,7 +32,6 @@ describe("authentication API", () => {
   it("propagates verification-code connection failures instead of reporting success", async () => {
     await expect(api.sendVerificationCode({
       email: "user@example.com",
-      phone_number: "+15555550123",
     })).rejects.toThrow("Failed to fetch");
   });
 

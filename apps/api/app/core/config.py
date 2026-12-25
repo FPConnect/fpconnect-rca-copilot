@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     public_registration_enabled: bool = False
     registration_allowed_emails: list[str] = Field(default_factory=list)
 
+    # SMTP account that sends the registration codes (port 465 or STARTTLS).
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = Field(default="", repr=False)
+    smtp_from: str = ""
+
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
     database_url: str = "sqlite:///./fpconnect.db"
@@ -53,6 +60,16 @@ class Settings(BaseSettings):
     s3_region: str = "us-east-1"
     s3_presigned_url_expire_seconds: int = 3600
     max_upload_size_bytes: int = 5 * 1024 * 1024
+
+    @property
+    def email_from(self) -> str:
+        """Sender address; defaults to the authenticated mailbox."""
+        return self.smtp_from or self.smtp_username
+
+    @property
+    def email_configured(self) -> bool:
+        """Whether the deployment can send e-mail."""
+        return bool(self.smtp_host and self.smtp_username and self.smtp_password)
 
     @model_validator(mode="after")
     def validate_security(self):

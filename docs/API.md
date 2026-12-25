@@ -4,7 +4,10 @@ Base URL: `http://localhost:8000`
 
 ## Authentication
 
-### Register
+### Register (development only)
+
+Outside development this endpoint returns `403`; use the e-mail code flow below.
+
 ```
 POST /auth/register
 Content-Type: application/json
@@ -28,29 +31,29 @@ Response 201:
 ```
 
 
-### Send registration verification code
+### Send registration code by e-mail
 ```
 POST /auth/verification-code
 Content-Type: application/json
 
 {
   "email": "user@example.com",
-  "phone_number": "+55 47 99678-9861"
+  "language": "pt-BR"
 }
 
-Response 200 (development only):
+Response 200:
 {
-  "status": "generated",
-  "to": "***9861",
-  "provider": "development-mock",
+  "status": "sent",
+  "to": "u***@example.com",
+  "provider": "smtp",
   "expires_in_seconds": 600,
-  "verification_code": "123456"
+  "verification_code": null
 }
 ```
 
-The development mock generates and returns a random verification code locally; it does not send an SMS. In deployments without an SMS provider, this endpoint returns `503 Service Unavailable` and does not issue a code.
+The six-digit code is valid for 10 minutes, works once and is blocked after five wrong attempts. The database keeps only keyed hashes. In development without SMTP settings the code is returned in the response (`"status": "generated"`). In any other deployment without SMTP settings the endpoint returns `503 Service Unavailable`.
 
-### Register with verification code
+### Register with the code
 ```
 POST /auth/register/verify
 Content-Type: application/json
@@ -59,7 +62,6 @@ Content-Type: application/json
   "email": "user@example.com",
   "password": "StrongPass123!",
   "full_name": "John Doe",
-  "phone_number": "+55 47 99678-9861",
   "verification_code": "123456"
 }
 

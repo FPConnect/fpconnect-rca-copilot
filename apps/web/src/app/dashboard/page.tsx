@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { isValidSession, SESSION_COOKIE } from "@/lib/server-session";
+import { isValidSession, REFRESH_COOKIE, SESSION_COOKIE } from "@/lib/server-session";
 import { Monitor, HeartPulse, Bell, Ticket, BarChart2, Settings } from "lucide-react";
 
 type PerformanceStatProps = { title: string; value: string; unit: string; trend: string };
@@ -103,7 +103,10 @@ export function DashboardContent() {
 }
 
 export default async function DashboardPage() {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!(await isValidSession(token))) redirect("/login");
+  const store = await cookies();
+  // An expired access token is renewed in the browser while the refresh cookie exists.
+  if (!store.has(REFRESH_COOKIE) && !(await isValidSession(store.get(SESSION_COOKIE)?.value))) {
+    redirect("/login");
+  }
   return <DashboardContent />;
 }

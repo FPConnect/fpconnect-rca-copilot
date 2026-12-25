@@ -24,7 +24,7 @@ class VerificationCodeRequest(BaseModel):
     """Schema for requesting a registration verification code."""
 
     email: EmailStr
-    phone_number: str = Field(..., min_length=10, max_length=32)
+    language: Literal["pt-BR", "en-US"] = "pt-BR"
 
 
 class VerificationCodeResponse(BaseModel):
@@ -38,9 +38,9 @@ class VerificationCodeResponse(BaseModel):
 
 
 class UserCreateVerified(UserCreate):
-    """Schema for creating a user after phone verification."""
+    """Schema for creating a user after confirming the e-mail address."""
 
-    verification_code: str = Field(..., min_length=4, max_length=8)
+    verification_code: str = Field(..., pattern=r"^\d{6}$")
 
 
 class UserLogin(BaseModel):

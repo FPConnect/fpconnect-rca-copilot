@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from jwt import InvalidTokenError
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+import structlog
 
 from app.core.config import settings
 from app.core.database import get_db
@@ -24,6 +25,7 @@ from app.core.security import (
     verify_password,
 )
 from app.crud.user import create_user, get_user_by_email, get_user_by_id, update_user
+from app.models.email_verification import EmailVerificationCode
 from app.schemas.user import (
     PasswordChange,
     RefreshTokenRequest,
@@ -36,11 +38,13 @@ from app.schemas.user import (
     VerificationCodeResponse,
     UserUpdate,
 )
+from app.services.email_sender import EmailDeliveryError, send_registration_code
 
 router = APIRouter()
+log = structlog.get_logger()
 
 VERIFICATION_TTL_SECONDS = 10 * 60
-_verification_codes: dict[str, tuple[str, datetime]] = {}
+MAX_CODE_ATTEMPTS = 5
 LOGIN_RATE_LIMIT = "1000/minute" if settings.app_env == "development" else "5/minute"
 REGISTRATION_RATE_LIMIT = (
     "1000/minute" if settings.app_env == "development" else "3/minute"
@@ -137,17 +141,68 @@ def _enforce_auth_limits(
     _enforce_shared_rate_limit(db, f"{action}:subject", subject, subject_limit)
 
 
-def _verification_key(email: str) -> str:
-    """Normalize the email key used to store a pending verification code."""
-    return email.strip().lower()
+def _verification_hash(kind: str, value: str) -> str:
+    """Keyed hash, so a database copy reveals neither addresses nor codes."""
+    return hmac.new(
+        settings.secret_key.encode("utf-8"),
+        f"registration-{kind}:{value}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
 
-def _mask_phone(phone_number: str) -> str:
-    """Mask a phone number while keeping enough context for the UI."""
-    digits = "".join(ch for ch in phone_number if ch.isdigit())
-    if len(digits) <= 4:
-        return phone_number
-    return f"***{digits[-4:]}"
+def _email_hash(email: str) -> str:
+    return _verification_hash("email", email.strip().lower())
+
+
+def _code_hash(email: str, code: str) -> str:
+    """Bind the code to its address."""
+    return _verification_hash("code", f"{email.strip().lower()}:{code}")
+
+
+def _mask_email(email: str) -> str:
+    """Mask an address while keeping enough context for the UI."""
+    local, _, domain = email.partition("@")
+    return f"{local[:1]}***@{domain}"
+
+
+def _consume_verification_code(db: Session, email: str, code: str) -> None:
+    """Accept a code once, within its validity and attempt limit.
+
+    Counting the attempt in a conditional UPDATE keeps the limit under
+    concurrent requests. The caller commits the deletion with the new account.
+    """
+    invalid = HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="Invalid or expired verification code",
+    )
+    key = _email_hash(email)
+    counted = (
+        db.query(EmailVerificationCode)
+        .filter(
+            EmailVerificationCode.email_hash == key,
+            EmailVerificationCode.attempts < MAX_CODE_ATTEMPTS,
+            EmailVerificationCode.expires_at > datetime.now(timezone.utc),
+        )
+        .update(
+            {EmailVerificationCode.attempts: EmailVerificationCode.attempts + 1},
+            synchronize_session=False,
+        )
+    )
+    db.commit()
+    if not counted:
+        raise invalid
+    # Matching inside DELETE also makes the code single-use when requests race.
+    deleted = (
+        db.query(EmailVerificationCode)
+        .filter(
+            EmailVerificationCode.email_hash == key,
+            EmailVerificationCode.code_hash == _code_hash(email, code),
+        )
+        .delete(synchronize_session=False)
+    )
+    if not deleted:
+        db.rollback()
+        raise invalid
 
 
 def _generate_verification_code() -> str:
@@ -192,7 +247,12 @@ def _validate_user_create(user_data: UserCreate, db: Session) -> None:
 )
 @limiter.limit(REGISTRATION_RATE_LIMIT)
 def register(request: Request, user_data: UserCreate, db: Session = Depends(get_db)):
-    """Register a regular user only when self-registration is explicitly allowed."""
+    """Development shortcut. Deployments require the code sent by e-mail."""
+    if settings.app_env != "development":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="E-mail verification is required",
+        )
     _enforce_auth_limits(db, request, "registration", str(user_data.email), 3, 10)
     _ensure_registration_allowed(str(user_data.email))
     _validate_user_create(user_data, db)
@@ -204,46 +264,53 @@ def register(request: Request, user_data: UserCreate, db: Session = Depends(get_
 def send_verification_code(
     request: Request, payload: VerificationCodeRequest, db: Session = Depends(get_db)
 ):
-    """Generate a development verification code; no SMS is sent."""
-    _enforce_auth_limits(db, request, "registration", str(payload.email), 3, 10)
-    _ensure_registration_allowed(str(payload.email))
-    if settings.app_env != "development":
+    """E-mail a single-use code to the address that is being registered."""
+    email = str(payload.email)
+    _enforce_auth_limits(db, request, "registration-code", email, 3, 10)
+    _ensure_registration_allowed(email)
+    if not settings.email_configured and settings.app_env != "development":
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="SMS verification is not configured for this deployment",
+            detail="E-mail delivery is not configured for this deployment",
         )
-
-    if get_user_by_email(db, payload.email):
+    if get_user_by_email(db, email):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already registered",
         )
 
-    digits = "".join(ch for ch in payload.phone_number if ch.isdigit())
-    if len(digits) < 10:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="A valid phone number is required to send the verification code",
-        )
-
     code = _generate_verification_code()
     now = datetime.now(timezone.utc)
-    for key, (_, expires_at) in list(_verification_codes.items()):
-        if expires_at <= now:
-            _verification_codes.pop(key, None)
-    if len(_verification_codes) >= 1000:
-        oldest_key = min(
-            _verification_codes, key=lambda key: _verification_codes[key][1]
+    db.query(EmailVerificationCode).filter(
+        EmailVerificationCode.expires_at <= now
+    ).delete(synchronize_session=False)
+    db.merge(
+        EmailVerificationCode(
+            email_hash=_email_hash(email),
+            code_hash=_code_hash(email, code),
+            expires_at=now + timedelta(seconds=VERIFICATION_TTL_SECONDS),
+            attempts=0,
         )
-        _verification_codes.pop(oldest_key, None)
-    expires_at = now + timedelta(seconds=VERIFICATION_TTL_SECONDS)
-    _verification_codes[_verification_key(str(payload.email))] = (code, expires_at)
+    )
+    db.commit()
+
+    if settings.email_configured:
+        try:
+            send_registration_code(
+                email, code, VERIFICATION_TTL_SECONDS // 60, payload.language
+            )
+        except EmailDeliveryError as exc:
+            log.error("registration_email_failed", reason=str(exc))
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="The verification e-mail could not be sent",
+            ) from exc
     return VerificationCodeResponse(
-        status="generated",
-        to=_mask_phone(payload.phone_number),
-        provider="development-mock",
+        status="sent" if settings.email_configured else "generated",
+        to=_mask_email(email),
+        provider="smtp" if settings.email_configured else "development-mock",
         expires_in_seconds=VERIFICATION_TTL_SECONDS,
-        verification_code=code,
+        verification_code=None if settings.email_configured else code,
     )
 
 
@@ -254,32 +321,14 @@ def send_verification_code(
 def register_verified(
     request: Request, user_data: UserCreateVerified, db: Session = Depends(get_db)
 ):
-    """Register a new user only after validating the phone verification code."""
-    _enforce_auth_limits(db, request, "registration", str(user_data.email), 3, 10)
-    _ensure_registration_allowed(str(user_data.email))
-    key = _verification_key(str(user_data.email))
-    stored = _verification_codes.get(key)
-    if not stored:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Verification code not requested",
-        )
-
-    expected_code, expires_at = stored
-    if datetime.now(timezone.utc) > expires_at:
-        _verification_codes.pop(key, None)
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Verification code expired"
-        )
-    if not secrets.compare_digest(expected_code, user_data.verification_code):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid verification code"
-        )
-
+    """Create the account only after the code sent by e-mail is confirmed."""
+    email = str(user_data.email)
+    _enforce_auth_limits(db, request, "registration", email, 5, 10)
+    _ensure_registration_allowed(email)
+    # Password problems are reported first, so they do not use up the code.
     _validate_user_create(user_data, db)
-    user = create_user(db, user_data)
-    _verification_codes.pop(key, None)
-    return user
+    _consume_verification_code(db, email, user_data.verification_code)
+    return create_user(db, user_data)
 
 
 @router.post("/login", response_model=TokenResponse)

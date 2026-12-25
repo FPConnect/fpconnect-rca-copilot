@@ -1,3 +1,5 @@
+import { getAccessToken, renewAccess } from "@/services/session";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const PREVIEW_MODE = process.env.NEXT_PUBLIC_PREVIEW_MODE === "true";
 
@@ -11,9 +13,20 @@ export class ApiError extends Error {
   }
 }
 
-function getAuthToken() {
-  if (typeof window === "undefined") return null;
-  return sessionStorage.getItem("auth_token");
+// Sends the access token and, if it has expired, renews the session and tries once more.
+async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
+  const send = (token: string | null) =>
+    fetch(`${API_URL}${path}`, {
+      ...options,
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers as Record<string, string> | undefined),
+      },
+    });
+  const token = getAccessToken();
+  const response = await send(token);
+  if (response.status !== 401 || !token) return response;
+  return (await renewAccess()) === "active" ? send(getAccessToken()) : response;
 }
 
 function getLanguagePreference(): "pt-BR" | "en-US" {
@@ -27,14 +40,12 @@ function getLanguagePreference(): "pt-BR" | "en-US" {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const token = getAuthToken();
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await apiFetch(path, {
+    ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options?.headers,
+      ...(options?.headers as Record<string, string> | undefined),
     },
-    ...options,
   });
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
@@ -46,13 +57,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 async function requestFile(
   path: string,
 ): Promise<{ blob: Blob; filename: string }> {
-  const token = getAuthToken();
-  const res = await fetch(`${API_URL}${path}`, {
-    headers: {
-      Accept: "application/pdf",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  });
+  const res = await apiFetch(path, { headers: { Accept: "application/pdf" } });
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
     throw new ApiError(res.status, text);
@@ -69,17 +74,12 @@ async function sendSpreadsheet(
   file: File,
   windowDays: number,
 ): Promise<Response> {
-  const token = getAuthToken();
   const body = new FormData();
   body.append("file", file);
   // No Content-Type here: the browser adds it with the multipart boundary.
-  const res = await fetch(
-    `${API_URL}/service-orders/${action}?window_days=${windowDays}`,
-    {
-      method: "POST",
-      body,
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    },
+  const res = await apiFetch(
+    `/service-orders/${action}?window_days=${windowDays}`,
+    { method: "POST", body },
   );
   if (!res.ok) {
     const data = await res.json().catch(() => null);
@@ -165,12 +165,11 @@ export interface RegisterPayload {
   password: string;
   full_name?: string;
   phone_number?: string;
-  verification_code?: string;
+  verification_code: string;
 }
 
 export interface VerificationCodePayload {
   email: string;
-  phone_number: string;
 }
 
 export interface VerificationCodeResponse {
@@ -372,13 +371,12 @@ async function login(data: LoginPayload): Promise<LoginResponse> {
 async function sendVerificationCode(data: VerificationCodePayload): Promise<VerificationCodeResponse> {
   return request<VerificationCodeResponse>("/auth/verification-code", {
     method: "POST",
-    body: JSON.stringify(data),
+    body: JSON.stringify({ ...data, language: getLanguagePreference() }),
   });
 }
 
 async function register(data: RegisterPayload): Promise<UserProfile> {
-  const path = data.verification_code ? "/auth/register/verify" : "/auth/register";
-  return request<UserProfile>(path, {
+  return request<UserProfile>("/auth/register/verify", {
     method: "POST",
     body: JSON.stringify(data),
   });

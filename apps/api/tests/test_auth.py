@@ -1,7 +1,9 @@
 """Tests for authentication endpoints."""
 
 import base64
+from datetime import datetime, timezone
 import hashlib
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +14,7 @@ from app.core.config import settings
 from app.core.database import Base, get_db
 from app.core.security import hash_password, verify_password
 from app.main import app
+from app.models.email_verification import EmailVerificationCode
 from app.models.user import User
 
 # Use an in-memory SQLite database for tests
@@ -294,79 +297,140 @@ def test_change_password_rejects_wrong_current_password():
     assert response.status_code == 400
 
 
-def test_send_verification_code_success():
-    response = client.post(
-        "/auth/verification-code",
-        json={"email": "verify@example.com", "phone_number": "+55 51 98510-2172"},
-    )
+def _request_code(email: str) -> str:
+    response = client.post("/auth/verification-code", json={"email": email})
     assert response.status_code == 200
-    data = response.json()
-    assert data["status"] == "generated"
-    assert data["to"] == "***2172"
-    assert data["provider"] == "development-mock"
-    assert data["verification_code"]
-    assert len(data["verification_code"]) == 6
-    assert data["verification_code"].isdigit()
+    return response.json()["verification_code"]
 
 
-def test_send_verification_code_fails_when_sms_is_not_configured(monkeypatch):
+def _register_with_code(email: str, code: str, password: str = "SecurePass123!"):
+    return client.post(
+        "/auth/register/verify",
+        json={"email": email, "password": password, "verification_code": code},
+    )
+
+
+@pytest.fixture
+def smtp(monkeypatch):
+    """Production-like deployment whose mail server records what it is given."""
+    sent = []
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout):
+            self.calls = [(host, port)]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def starttls(self, context):
+            self.calls.append("starttls")
+
+        def login(self, username, password):
+            self.calls.append("login")
+
+        def send_message(self, message):
+            assert self.calls == [("smtp.example.com", 587), "starttls", "login"]
+            sent.append(message)
+
+    monkeypatch.setattr("app.services.email_sender.smtplib.SMTP", FakeSMTP)
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "smtp_host", "smtp.example.com")
+    monkeypatch.setattr(settings, "smtp_username", "sender@example.com")
+    monkeypatch.setattr(settings, "smtp_password", "synthetic")
+    return sent
+
+
+def test_code_is_sent_by_email_and_never_returned(smtp):
+    response = client.post(
+        "/auth/verification-code", json={"email": "verify@example.com"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "sent"
+    assert response.json()["to"] == "v***@example.com"
+    assert response.json()["verification_code"] is None
+    assert len(smtp) == 1
+    assert smtp[0]["To"] == "verify@example.com"
+    code = re.search(r"\b\d{6}\b", smtp[0].get_content()).group()
+    assert code not in response.text
+    assert _register_with_code("verify@example.com", code).status_code == 201
+
+
+def test_code_request_fails_without_a_mail_server(monkeypatch):
     monkeypatch.setattr(settings, "app_env", "production")
     response = client.post(
-        "/auth/verification-code",
-        json={
-            "email": "production-verify@example.com",
-            "phone_number": "+55 51 98510-2172",
-        },
+        "/auth/verification-code", json={"email": "production@example.com"}
     )
-
     assert response.status_code == 503
+
+
+def test_code_request_reports_a_delivery_failure(smtp, monkeypatch):
+    def refuse(*_args, **_kwargs):
+        raise OSError("unreachable")
+
+    monkeypatch.setattr("app.services.email_sender.smtplib.SMTP", refuse)
+    response = client.post(
+        "/auth/verification-code", json={"email": "verify@example.com"}
+    )
+    assert response.status_code == 502
+
+
+def test_production_registration_cannot_skip_the_code(monkeypatch):
+    monkeypatch.setattr(settings, "app_env", "production")
+    response = client.post(
+        "/auth/register",
+        json={"email": "skip@example.com", "password": "SecurePass123!"},
+    )
+    assert response.status_code == 403
+
+
+def test_code_works_once_and_only_for_its_address():
+    code = _request_code("first@example.com")
+    _request_code("second@example.com")
+
+    assert _register_with_code("other@example.com", code).status_code == 400
+    assert _register_with_code("First@Example.com", code).status_code == 201
+
+    db = TestingSessionLocal()
+    db.query(User).filter(User.email == "first@example.com").delete()
+    db.commit()
+    db.close()
+    assert _register_with_code("first@example.com", code).status_code == 400
+
+
+def test_weak_password_does_not_use_up_the_code():
+    code = _request_code("weak@example.com")
+    assert _register_with_code("weak@example.com", code, "weakpassword").status_code == 422
+    assert _register_with_code("weak@example.com", code).status_code == 201
+
+
+def test_code_is_blocked_after_five_wrong_attempts():
+    code = _request_code("guess@example.com")
+    wrong = "111111" if code != "111111" else "222222"
+    for _ in range(5):
+        assert _register_with_code("guess@example.com", wrong).status_code == 400
+    assert _register_with_code("guess@example.com", code).status_code == 400
+
     assert (
-        response.json()["detail"]
-        == "SMS verification is not configured for this deployment"
+        _register_with_code(
+            "guess@example.com", _request_code("guess@example.com")
+        ).status_code
+        == 201
     )
 
 
-def test_register_with_verification_code_success():
-    code_response = client.post(
-        "/auth/verification-code",
-        json={"email": "verified@example.com", "phone_number": "+55 51 98510-2172"},
+def test_expired_code_is_rejected():
+    code = _request_code("late@example.com")
+    db = TestingSessionLocal()
+    db.query(EmailVerificationCode).update(
+        {EmailVerificationCode.expires_at: datetime(2020, 1, 1, tzinfo=timezone.utc)}
     )
-    code = code_response.json()["verification_code"]
-
-    response = client.post(
-        "/auth/register/verify",
-        json={
-            "email": "verified@example.com",
-            "password": "SecurePass123!",
-            "full_name": "Verified User",
-            "phone_number": "+55 51 98510-2172",
-            "verification_code": code,
-        },
-    )
-
-    assert response.status_code == 201
-    assert response.json()["email"] == "verified@example.com"
-    assert response.json()["phone_number"] == "+55 51 98510-2172"
-
-
-def test_register_with_invalid_verification_code_fails():
-    client.post(
-        "/auth/verification-code",
-        json={"email": "invalid-code@example.com", "phone_number": "+55 51 98510-2172"},
-    )
-
-    response = client.post(
-        "/auth/register/verify",
-        json={
-            "email": "invalid-code@example.com",
-            "password": "SecurePass123!",
-            "full_name": "Invalid Code",
-            "phone_number": "+55 51 98510-2172",
-            "verification_code": "000000",
-        },
-    )
-
-    assert response.status_code == 400
+    db.commit()
+    db.close()
+    assert _register_with_code("late@example.com", code).status_code == 400
 
 
 def _create_privileged_user(email: str, role: str, access_level: int) -> str:

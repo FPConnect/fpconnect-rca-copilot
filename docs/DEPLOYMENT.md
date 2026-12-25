@@ -42,6 +42,10 @@ Deploy the full stack for free using managed cloud services — no server manage
    SEED_TEST_ACCOUNTS=false
    PUBLIC_REGISTRATION_ENABLED=false
    REGISTRATION_ALLOWED_EMAILS=[]
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USERNAME=<mailbox that sends the registration codes>
+   SMTP_PASSWORD=<app password of that mailbox, never the normal password>
    CORS_ORIGINS=["https://fpconnect.tec.br","https://www.fpconnect.tec.br"]
    SECRET_KEY=<generate: python -c "import secrets; print(secrets.token_hex(32))">
    REFRESH_SECRET_KEY=<generate a separate secret with at least 32 characters>
@@ -62,6 +66,9 @@ Deploy the full stack for free using managed cloud services — no server manage
    vercel env run --environment=production -- sh -c 'cd apps/api && alembic upgrade head'
    ```
 5. Add `api.fpconnect.tec.br` to the API project. Verify `/health` and that an unknown `/auth/login` request returns `401` before updating the public alias.
+
+Registration requires a code sent by e-mail, so it stays unavailable (`503`) until
+the `SMTP_*` variables are set. `SMTP_FROM` is optional and defaults to `SMTP_USERNAME`.
 
 When self-registration is needed, set `PUBLIC_REGISTRATION_ENABLED=true`,
 populate `REGISTRATION_ALLOWED_EMAILS` with the authorized addresses, set

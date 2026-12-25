@@ -26,7 +26,13 @@ from app.core.base import Base
 from app.core.database import SessionLocal, engine
 from app.core.security import limiter
 from app.core.test_accounts import reset_test_accounts
-from app.models import machine, playbook, ticket, user  # noqa: F401
+from app.models import (  # noqa: F401
+    email_verification,
+    machine,
+    playbook,
+    ticket,
+    user,
+)
 
 structlog.configure(
     processors=[
