@@ -38,7 +38,7 @@ const copy = {
     headline: "Documentação dos equipamentos pronta para inspeções",
     subtitle:
       "A OPSPECTA faz o inventário, confere preventivas, calibrações e laudos e prepara a minuta do plano de gerenciamento, conforme as normas aplicáveis no seu país. O serviço vale para equipamentos médicos e de laboratório de qualquer tipo, marca ou modelo.",
-    cta: "Conversar sobre os meus equipamentos",
+    cta: "Falar com a OPSPECTA",
     secondaryCta: "Acessar plataforma",
     resourceCta: "Checklist gratuito de OS",
     resourceHeading: "Antes de medir, qualifique os registros.",
@@ -138,7 +138,7 @@ const copy = {
     headline: "Equipment records ready for health inspections",
     subtitle:
       "OPSPECTA builds the inventory, checks maintenance, calibration and reports, and drafts the management plan, following the rules that apply in your country. The service covers medical and laboratory equipment of any type, brand or model.",
-    cta: "Talk about my equipment",
+    cta: "Talk to OPSPECTA",
     secondaryCta: "Access platform",
     resourceCta: "Free work-order checklist (PT)",
     resourceHeading: "Check your records before measuring.",
