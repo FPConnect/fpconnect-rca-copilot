@@ -33,7 +33,9 @@ jobs:
       - name: Audit production dependencies
         run: |
           pip install pip-audit==2.10.1
-          python -m pip_audit -r requirements.txt
+          # Exceção aprovada em 25/12/2026: CVE-2026-137940 (Pillow, ImageMath) ainda não
+          # tem versão corrigida e a API não usa ImageMath. Remover quando sair a correção.
+          python -m pip_audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
       - name: Lint with ruff
         run: ruff check app/ tests/
