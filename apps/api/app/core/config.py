@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     public_registration_enabled: bool = False
     registration_allowed_emails: list[str] = Field(default_factory=list)
 
+    # The owner of this mailbox becomes the master account after confirming the
+    # code sent to it. The same steps recover the account if the password is lost.
+    master_email: str = ""
+
     # SMTP account that sends the registration codes (port 465 or STARTTLS).
     smtp_host: str = ""
     smtp_port: int = 587
@@ -84,6 +88,7 @@ class Settings(BaseSettings):
                 if email.strip()
             }
         )
+        self.master_email = self.master_email.strip().lower()
         if self.seed_test_accounts:
             if self.app_env != "development":
                 raise ValueError(
