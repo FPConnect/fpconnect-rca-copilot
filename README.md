@@ -239,7 +239,7 @@ customer evidence or performance claims.
    APP_ENV=production
    PUBLIC_REGISTRATION_ENABLED=false
    REGISTRATION_ALLOWED_EMAILS=[]
-   CORS_ORIGINS=["https://fpconnect.tec.br","https://www.fpconnect.tec.br"]
+   CORS_ORIGINS=["https://www.opspecta.com.br"]
    DATABASE_URL=<your Neon connection string>
    REDIS_URL=<your Upstash Redis URL>
    SECRET_KEY=<generate with: python -c "import secrets; print(secrets.token_hex(32))">
