@@ -63,6 +63,9 @@ class UserResponse(BaseModel):
     access_level: int
     is_active: bool
     created_at: Optional[datetime] = None
+    organization_id: Optional[int] = None
+    organization_name: Optional[str] = None
+    organization_is_demo: bool = False
 
 
 ManagedRole = Literal["admin", "manager", "user", "visitor"]
@@ -78,6 +81,8 @@ class ManagedUserCreate(BaseModel):
     full_name: Optional[str] = Field(default=None, max_length=120)
     phone_number: Optional[str] = Field(default=None, max_length=32)
     role: ManagedRole = "user"
+    # Only the master account may choose; for others it is their own client.
+    organization_id: Optional[int] = None
 
 
 class ManagedUserUpdate(BaseModel):
@@ -87,6 +92,7 @@ class ManagedUserUpdate(BaseModel):
 
     role: Optional[ManagedRole] = None
     is_active: Optional[bool] = None
+    organization_id: Optional[int] = None
 
 
 class UserUpdate(BaseModel):

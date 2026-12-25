@@ -9,10 +9,17 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.api.deps import AuthenticatedUser, get_current_user_id, require_access_level
+from app.api.deps import (
+    AuthenticatedUser,
+    ClientUser,
+    get_current_user_id,
+    require_access_level,
+    require_client,
+)
 from app.core.database import get_db
 from app.core.security import limiter
-from app.models.machine import Machine
+from app.crud.machine import get_machine_by_code
+from app.models.organization import Organization
 from app.models.ticket import Ticket
 from app.services.calibration import schedule_calibration, validate_calibration
 from app.services.compliance import generate_anvisa_pdf
@@ -133,12 +140,11 @@ def create_equipment_report(
     request: Request,
     equipment_code: str,
     period_days: int = Query(default=90, ge=1, le=365),
-    demonstration: bool = Query(default=False),
     db: Session = Depends(get_db),
-    user_id: int = Depends(get_current_user_id),
+    current_user: ClientUser = Depends(require_client()),
 ) -> Response:
-    """Generate a PDF from persisted equipment data and the caller's tickets."""
-    machine = db.query(Machine).filter(Machine.code == equipment_code).first()
+    """Generate a PDF from the client's records and the tickets the caller may see."""
+    machine = get_machine_by_code(db, current_user.organization_id, equipment_code)
     if machine is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -146,14 +152,15 @@ def create_equipment_report(
         )
 
     start = datetime.now(timezone.utc) - timedelta(days=period_days)
+    query = db.query(Ticket).filter(
+        Ticket.organization_id == current_user.organization_id,
+        Ticket.device_id == machine.code,
+        Ticket.created_at >= start,
+    )
+    if current_user.access_level < 3:
+        query = query.filter(Ticket.creator_id == current_user.id)
     tickets = (
-        db.query(Ticket)
-        .filter(
-            Ticket.creator_id == user_id,
-            Ticket.device_id == machine.code,
-            Ticket.created_at >= start,
-        )
-        .order_by(Ticket.created_at.desc())
+        query.order_by(Ticket.created_at.desc())
         .limit(25)
         .all()
     )
@@ -185,7 +192,7 @@ def create_equipment_report(
         equipment_record,
         ticket_records,
         period_days=period_days,
-        demonstration=demonstration,
+        demonstration=db.get(Organization, current_user.organization_id).is_demo,
     )
     return Response(
         content=pdf,

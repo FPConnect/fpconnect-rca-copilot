@@ -16,6 +16,7 @@ from app.core.security import hash_password, verify_password
 from app.main import app
 from app.models.email_verification import EmailVerificationCode
 from app.models.user import User
+from tests.helpers import organization_id
 
 # Use an in-memory SQLite database for tests
 TEST_DB_URL = "sqlite:///./test.db"
@@ -438,6 +439,7 @@ def _create_privileged_user(email: str, role: str, access_level: int) -> str:
     db = TestingSessionLocal()
     db.add(
         User(
+            organization_id=organization_id(db),
             email=email,
             hashed_password=hash_password(password),
             role=role,

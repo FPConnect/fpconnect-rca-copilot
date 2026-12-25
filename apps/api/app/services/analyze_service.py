@@ -19,7 +19,11 @@ def get_model():
 
 
 def get_root_cause_analysis(db: Session, description: str):
-    """Return top matching KB articles by embedding similarity."""
+    """Return top matching KB articles by embedding similarity.
+
+    kb_articles is OPSPECTA's own reference base, shared by all clients. It has
+    no client column, so nothing taken from a client's tickets may be stored there.
+    """
     vector = get_model().encode(description).tolist()
     query = text(
         """

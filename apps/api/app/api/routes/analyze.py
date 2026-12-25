@@ -8,8 +8,9 @@ import re
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import AuthenticatedUser, require_access_level
+from app.api.deps import ClientUser, require_client
 from app.core.database import get_db
+from app.crud.audit import record_event
 from app.crud.ticket import complete_ticket_analysis, get_ticket_by_id
 from app.models.ticket import TicketLog
 from app.schemas.ticket import (
@@ -28,14 +29,16 @@ router = APIRouter()
 def analyze_incident(
     request: AnalyzeIncidentRequest,
     db: Session = Depends(get_db),
-    current_user: AuthenticatedUser = Depends(require_access_level(2)),
+    current_user: ClientUser = Depends(require_client(2)),
 ):
     """Suggest a technical hypothesis without writing a confirmed root cause.
 
     Similarity scores from the knowledge base are NOT calibrated probabilities.
     An engineer must validate any recommendation and follow applicable procedures.
     """
-    ticket = get_ticket_by_id(db, request.ticket_id)
+    ticket = get_ticket_by_id(
+        db, current_user.organization_id, request.ticket_id
+    )
     if not ticket or (
         current_user.access_level < 3 and ticket.creator_id != current_user.id
     ):
@@ -101,14 +104,14 @@ def confirm_incident_analysis(
     ticket_id: int,
     payload: ConfirmIncidentAnalysisRequest,
     db: Session = Depends(get_db),
-    reviewer: AuthenticatedUser = Depends(require_access_level(3)),
+    reviewer: ClientUser = Depends(require_client(3)),
 ):
     """Persist a technical conclusion only after explicit qualified human sign-off.
 
     The reviewer attests that evidence references are available through the
     organization's authorized record system. Reference tokens aren't raw logs.
     """
-    ticket = get_ticket_by_id(db, ticket_id)
+    ticket = get_ticket_by_id(db, reviewer.organization_id, ticket_id)
     if ticket is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found"
@@ -139,5 +142,13 @@ def confirm_incident_analysis(
             "evidence_count": len(payload.evidence_refs),
         }),
     ))
+    record_event(
+        db,
+        organization_id=reviewer.organization_id,
+        user_id=reviewer.id,
+        kind="ticket",
+        action="ticket_analysis_confirmed",
+        resource=f"#{ticket.id} {ticket.title}",
+    )
     db.commit()
     return ConfirmIncidentAnalysisResponse(ticket_id=ticket.id, reviewer_id=reviewer.id)

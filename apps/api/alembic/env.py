@@ -9,7 +9,15 @@ from sqlalchemy import engine_from_config, pool
 from app.core.base import Base
 
 # Import all models so Alembic can detect them
-from app.models import email_verification, machine, playbook, ticket, user  # noqa: F401
+from app.models import (  # noqa: F401
+    email_verification,
+    machine,
+    maintenance,
+    organization,
+    playbook,
+    ticket,
+    user,
+)
 
 config = context.config
 database_url = os.environ.get("DATABASE_URL")

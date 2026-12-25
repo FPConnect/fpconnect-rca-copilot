@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import hash_password
+from app.models.organization import Organization
 from app.models.user import User
 from app.schemas.user import ROLE_ACCESS_LEVELS
 
@@ -51,6 +52,11 @@ def reset_test_accounts(db: Session, password: str) -> None:
     if len(password) < 12:
         raise ValueError("Test account passwords must be at least 12 characters long")
     db.query(User).filter(User.email.in_(TEST_EMAILS | LEGACY_TEST_EMAILS)).delete(synchronize_session=False)
+    organization = db.query(Organization).filter(Organization.name == "OPSPECTA").first()
+    if organization is None:
+        organization = Organization(name="OPSPECTA")
+        db.add(organization)
+        db.flush()
     for account in TEST_ACCOUNTS:
         role = account["role"]
         db.add(
@@ -59,6 +65,7 @@ def reset_test_accounts(db: Session, password: str) -> None:
                 hashed_password=hash_password(password),
                 full_name=account["full_name"],
                 role=role,
+                organization_id=organization.id,
                 access_level=ROLE_ACCESS_LEVELS[role],
             )
         )

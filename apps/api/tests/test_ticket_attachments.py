@@ -11,6 +11,7 @@ from sqlalchemy.orm import sessionmaker
 from app.api.routes import tickets as ticket_routes
 from app.core.database import Base, get_db
 from app.main import app
+from tests.helpers import link_to_client
 
 TEST_DB_URL = "sqlite:///./test_attachments.db"
 
@@ -55,6 +56,8 @@ def setup_db(monkeypatch):
 def auth_headers(email: str = "upload@example.com") -> dict[str, str]:
     credentials = {"email": email, "password": "SecurePass123!"}
     client.post("/auth/register", json=credentials)
+    with TestingSessionLocal() as db:
+        link_to_client(db, email)
     response = client.post("/auth/login", json=credentials)
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
 

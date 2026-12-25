@@ -5,13 +5,14 @@ from pathlib import Path
 import re
 from typing import List
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy.orm import Session
 
-from app.api.deps import AuthenticatedUser, get_current_user, require_access_level
+from app.api.deps import ClientUser, require_client
 from app.core.config import settings
 from app.core.database import get_db
+from app.crud.audit import record_event
 from app.crud.ticket import (
     create_ticket,
     create_ticket_attachment,
@@ -21,6 +22,7 @@ from app.crud.ticket import (
     get_tickets,
     update_ticket,
 )
+from app.crud.user import get_user_by_id
 from app.schemas.ticket import (
     AnalyzeTicketRequest,
     AnalyzeTicketResponse,
@@ -33,15 +35,16 @@ from app.services.analyze_service import analyze_ticket
 from app.services.object_storage import (
     build_ticket_attachment_key,
     create_presigned_get_url,
+    delete_file_object,
     upload_file_object,
 )
 
 router = APIRouter()
 
 
-def _authorized_ticket(db: Session, ticket_id: int, current_user: AuthenticatedUser):
+def _authorized_ticket(db: Session, ticket_id: int, current_user: ClientUser):
     """Return a visible ticket without disclosing another user's ticket IDs."""
-    ticket = get_ticket_by_id(db, ticket_id)
+    ticket = get_ticket_by_id(db, current_user.organization_id, ticket_id)
     if not ticket or (
         current_user.access_level < 3 and ticket.creator_id != current_user.id
     ):
@@ -51,23 +54,41 @@ def _authorized_ticket(db: Session, ticket_id: int, current_user: AuthenticatedU
     return ticket
 
 
+def _record(db: Session, user: ClientUser, action: str, ticket, detail=None) -> None:
+    record_event(
+        db,
+        organization_id=user.organization_id,
+        user_id=user.id,
+        kind="ticket",
+        action=action,
+        resource=f"#{ticket.id} {ticket.title}",
+        detail=detail,
+    )
+
+
 @router.get("/", response_model=List[TicketResponse])
 def list_tickets(
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=500, ge=1, le=500),
     db: Session = Depends(get_db),
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: ClientUser = Depends(require_client()),
 ):
     """Return a paginated list of tickets."""
     creator_id = None if current_user.access_level >= 3 else current_user.id
-    return get_tickets(db, skip=skip, limit=limit, creator_id=creator_id)
+    return get_tickets(
+        db,
+        current_user.organization_id,
+        skip=skip,
+        limit=limit,
+        creator_id=creator_id,
+    )
 
 
 @router.get("/{ticket_id}", response_model=TicketResponse)
 def get_ticket(
     ticket_id: int,
     db: Session = Depends(get_db),
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: ClientUser = Depends(require_client()),
 ):
     """Return a single ticket by ID."""
     return _authorized_ticket(db, ticket_id, current_user)
@@ -77,10 +98,16 @@ def get_ticket(
 def create_new_ticket(
     ticket_data: TicketCreate,
     db: Session = Depends(get_db),
-    current_user: AuthenticatedUser = Depends(require_access_level(2)),
+    current_user: ClientUser = Depends(require_client(2)),
 ):
     """Create a new support ticket."""
-    return create_ticket(db, ticket_data, creator_id=current_user.id)
+    ticket = create_ticket(
+        db, current_user.organization_id, ticket_data, creator_id=current_user.id
+    )
+    _record(db, current_user, "ticket_created", ticket)
+    db.commit()
+    db.refresh(ticket)
+    return ticket
 
 
 @router.patch("/{ticket_id}", response_model=TicketResponse)
@@ -88,21 +115,33 @@ def update_existing_ticket(
     ticket_id: int,
     ticket_data: TicketUpdate,
     db: Session = Depends(get_db),
-    current_user: AuthenticatedUser = Depends(require_access_level(2)),
+    current_user: ClientUser = Depends(require_client(2)),
 ):
     """Update ordinary ticket fields; confirmed analysis requires human sign-off."""
-    _authorized_ticket(db, ticket_id, current_user)
+    ticket = _authorized_ticket(db, ticket_id, current_user)
     # Do not permit users to bypass review with a generic PATCH, including nulls.
     if {"root_cause", "recommendation", "analysis_completed"} & ticket_data.model_fields_set:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Use the human confirmation workflow for technical conclusions",
         )
-    ticket = update_ticket(db, ticket_id, ticket_data)
-    if not ticket:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found"
+    if ticket_data.assignee_id is not None:
+        assignee = get_user_by_id(db, ticket_data.assignee_id)
+        if not assignee or assignee.organization_id != current_user.organization_id:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Assignee not found",
+            )
+    previous = ticket.status
+    update_ticket(ticket, ticket_data)
+    if ticket.status != previous:
+        _record(
+            db, current_user, "ticket_status_changed", ticket, f"{previous}>{ticket.status}"
         )
+    elif ticket_data.model_fields_set:
+        _record(db, current_user, "ticket_updated", ticket)
+    db.commit()
+    db.refresh(ticket)
     return ticket
 
 
@@ -110,14 +149,16 @@ def update_existing_ticket(
 def remove_ticket(
     ticket_id: int,
     db: Session = Depends(get_db),
-    current_user: AuthenticatedUser = Depends(require_access_level(2)),
+    current_user: ClientUser = Depends(require_client(2)),
 ):
     """Delete a ticket by ID."""
-    _authorized_ticket(db, ticket_id, current_user)
-    if not delete_ticket(db, ticket_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found"
-        )
+    ticket = _authorized_ticket(db, ticket_id, current_user)
+    # Files go first: a failure here keeps the ticket, so nothing is left behind.
+    for attachment in get_ticket_attachments(db, ticket_id):
+        delete_file_object(attachment.object_key)
+    _record(db, current_user, "ticket_deleted", ticket)
+    delete_ticket(db, ticket)
+    db.commit()
 
 
 @router.post("/{ticket_id}/analyze", response_model=AnalyzeTicketResponse)
@@ -125,7 +166,7 @@ def analyze_existing_ticket(
     ticket_id: int,
     request: AnalyzeTicketRequest,
     db: Session = Depends(get_db),
-    current_user: AuthenticatedUser = Depends(require_access_level(2)),
+    current_user: ClientUser = Depends(require_client(2)),
 ):
     """Run RCA analysis on a ticket and return suggestions."""
     ticket = _authorized_ticket(db, ticket_id, current_user)
@@ -203,7 +244,7 @@ def _attachment_response(attachment) -> TicketAttachmentResponse:
 def list_ticket_attachments(
     ticket_id: int,
     db: Session = Depends(get_db),
-    current_user: AuthenticatedUser = Depends(get_current_user),
+    current_user: ClientUser = Depends(require_client()),
 ):
     """Return image attachments for a ticket with temporary download URLs."""
     _authorized_ticket(db, ticket_id, current_user)
@@ -222,7 +263,7 @@ async def upload_ticket_image(
     ticket_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    current_user: AuthenticatedUser = Depends(require_access_level(2)),
+    current_user: ClientUser = Depends(require_client(2)),
 ):
     """Upload a ticket image to MinIO/S3 and persist its metadata."""
     _authorized_ticket(db, ticket_id, current_user)

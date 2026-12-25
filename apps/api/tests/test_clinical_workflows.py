@@ -16,6 +16,7 @@ from app.core.security import hash_password
 from app.services.clinical_metrics import calculate_equipment_criticality
 from app.services.equipment_report import normalize_criticality
 from app.services import analyze_service
+from tests.helpers import organization_id
 from app.schemas.ticket import AnalyzeTicketRequest
 
 TEST_DB_URL = "sqlite:///./test_clinical.db"
@@ -64,6 +65,7 @@ def auth_headers() -> dict[str, str]:
     db = TestingSessionLocal()
     db.add(
         User(
+            organization_id=organization_id(db),
             email=credentials["email"],
             hashed_password=hash_password(credentials["password"]),
             role="manager",
@@ -271,6 +273,7 @@ def test_machine_schema_includes_clinical_fields():
     db = TestingSessionLocal()
     db.add(
         Machine(
+            organization_id=organization_id(db),
             code="AUTO-01",
             name="Autoclave",
             model="Steris 400",
@@ -297,6 +300,7 @@ def test_equipment_report_is_generated_from_persisted_records():
     db = TestingSessionLocal()
     db.add(
         Machine(
+            organization_id=organization_id(db),
             code="REPORT-01",
             name="Ventilador <QA> & teste",
             model="QA 2026",
@@ -312,7 +316,7 @@ def test_equipment_report_is_generated_from_persisted_records():
     db.close()
 
     response = client.get(
-        "/enterprise/reports/equipment/REPORT-01?period_days=30&demonstration=true",
+        "/enterprise/reports/equipment/REPORT-01?period_days=30",
         headers=headers,
     )
 
