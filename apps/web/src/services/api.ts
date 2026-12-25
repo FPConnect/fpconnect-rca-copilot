@@ -64,6 +64,64 @@ async function requestFile(
   return { blob: await res.blob(), filename };
 }
 
+async function sendSpreadsheet(
+  action: "analyze" | "report",
+  file: File,
+  windowDays: number,
+): Promise<Response> {
+  const token = getAuthToken();
+  const body = new FormData();
+  body.append("file", file);
+  // No Content-Type here: the browser adds it with the multipart boundary.
+  const res = await fetch(
+    `${API_URL}/service-orders/${action}?window_days=${windowDays}`,
+    {
+      method: "POST",
+      body,
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    },
+  );
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new ApiError(
+      res.status,
+      typeof data?.detail === "string" ? data.detail : "",
+    );
+  }
+  return res;
+}
+
+export interface ServiceOrderAnalysis {
+  window_days: number;
+  orders: number;
+  first_day: string | null;
+  last_day: string | null;
+  missing_columns: string[];
+  invalid_dates: number;
+  incomplete: { order: string; line: number; missing: string[] }[];
+  repeated_failures: {
+    model: string;
+    failure: string;
+    count: number;
+    devices: number;
+    orders: string[];
+  }[];
+  returns: {
+    model: string;
+    serial: string;
+    failure: string;
+    first_order: string;
+    return_order: string;
+    days: number;
+  }[];
+  needs_review: { order: string; line: number; model: string; words: string[] }[];
+  duplicates: { order: string; lines: number[] }[];
+  totals: Record<
+    "incomplete" | "repeated_failures" | "returns" | "needs_review" | "duplicates",
+    number
+  >;
+}
+
 export interface Machine {
   id: number;
   code: string;
@@ -450,6 +508,15 @@ async function getEquipmentReport(
   );
 }
 
+// Never falls back to preview data: the result must come from the user's own file.
+async function analyzeServiceOrders(file: File, windowDays: number): Promise<ServiceOrderAnalysis> {
+  return (await sendSpreadsheet("analyze", file, windowDays)).json();
+}
+
+async function getServiceOrderReport(file: File, windowDays: number): Promise<Blob> {
+  return (await sendSpreadsheet("report", file, windowDays)).blob();
+}
+
 export const api = {
   health: () => withFallback(() => request<HealthStatus>("/health"), () => ({ status: "ok", version: "preview" })),
   login,
@@ -470,6 +537,8 @@ export const api = {
   getContracts: () => withFallback(() => request<SLAContract[]>("/contracts/"), () => FALLBACK_CONTRACTS),
   getMachines: () => withFallback(() => request<Machine[]>("/machines"), () => FALLBACK_MACHINES),
   getEquipmentReport,
+  analyzeServiceOrders,
+  getServiceOrderReport,
   getTickets: () => withFallback(() => request<Ticket[]>("/tickets"), readPreviewTickets),
   createTicket,
 };
