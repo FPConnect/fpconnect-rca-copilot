@@ -92,3 +92,11 @@ def test_production_registration_requires_and_normalizes_an_email_allowlist():
         registration_allowed_emails=[" Owner@Example.com ", "owner@example.com"],
     )
     assert settings.registration_allowed_emails == ["owner@example.com"]
+
+
+def test_app_password_pasted_with_non_breaking_spaces_can_be_sent():
+    settings = Settings(
+        app_env="development", smtp_password="abcd\u00a0efgh\u00a0ijkl\u00a0mnop "
+    )
+
+    assert settings.smtp_password == "abcd efgh ijkl mnop"
