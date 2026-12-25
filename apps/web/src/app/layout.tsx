@@ -15,9 +15,9 @@ import { SITE_URL as siteUrl, organizationJsonLd } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `${APP_NAME} | Copiloto de diagnóstico para equipamentos médicos`,
+  title: `${APP_NAME} | Documentação dos equipamentos pronta para a Vigilância`,
   description:
-    "OPSPECTA: copiloto de diagnóstico para equipamentos médicos de qualquer tipo e marca. Suas ordens de serviço e códigos de erro apontam a causa provável. Teste grátis com 20 OS.",
+    "Inventário, situação dos laudos e minuta do plano da RDC 509/2021 para clínicas de oftalmologia em SC e RS, em até 7 dias úteis.",
   applicationName: APP_NAME,
   alternates: { canonical: "/" },
   openGraph: {
@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     siteName: APP_NAME,
     url: "/",
-    title: `${APP_NAME} | Copiloto de diagnóstico para equipamentos médicos`,
-    description: "Suas OS e códigos de erro apontam a causa provável da falha em qualquer equipamento médico. Um engenheiro revisa antes de valer.",
-    images: [{ url: "/brand/opspecta-hero.png", width: 1672, height: 941, alt: `${APP_NAME} - Copiloto de diagnóstico para equipamentos médicos` }],
+    title: `${APP_NAME} | Documentação dos equipamentos pronta para a Vigilância`,
+    description: "A clínica recebe o inventário, o que está vencido ou sem laudo e a lista do que falta resolver.",
+    images: [{ url: "/brand/opspecta-hero.png", width: 1672, height: 941, alt: `${APP_NAME} - Documentação dos equipamentos pronta para a Vigilância` }],
   },
   robots: { index: true, follow: true },
   verification: { google: "d9rudtZ0yhQ2R647hmNxKq0jFs6R9Pihe_8eJvf9njA" },

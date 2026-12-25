@@ -13,8 +13,8 @@ type BrandLogoProps = {
 export default function BrandLogo({ inverse = false, compact = false, className = "" }: BrandLogoProps) {
   const language = useLanguagePreference();
   const tagline = language === "en-US"
-    ? "Diagnostic copilot for medical equipment"
-    : "Copiloto de diagnóstico para equipamentos médicos";
+    ? "Equipment records ready for health inspections"
+    : "Documentação dos equipamentos pronta para a Vigilância";
 
   return (
     <span
