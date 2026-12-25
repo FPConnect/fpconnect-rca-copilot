@@ -40,7 +40,7 @@ test("public and transitional screens use the same dynamic viewport contract", (
 
 test("ticket creation and ticket rows stack before the small breakpoint", () => {
   const source = read("src/app/tickets/page.tsx");
-  assert.match(source, /grid grid-cols-1 gap-3 sm:grid-cols-\[minmax\(0,1fr\)_auto_auto\]/);
+  assert.match(source, /grid grid-cols-1 gap-4 [^"]*sm:grid-cols-2/);
   assert.match(source, /w-full min-w-0 rounded-lg border/);
   assert.match(source, /flex min-w-0 flex-col gap-3 rounded-xl/);
   assert.match(source, /flex w-full flex-wrap items-center gap-2 sm:w-auto/);

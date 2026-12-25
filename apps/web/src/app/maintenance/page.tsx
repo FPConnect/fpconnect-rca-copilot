@@ -1,165 +1,141 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { FormEvent, useState } from "react";
+import LoadState from "@/components/LoadState";
 import Modal from "@/components/Modal";
-import Form from "@/components/Form";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLoad } from "@/hooks/useLoad";
+import { formatDay } from "@/lib/format";
+import { api, Maintenance, MaintenanceStatus } from "@/services/api";
 
-const SCHEDULED = [
-  { id: 1, machine: "MRI Scanner", type: "Preventive", date: "2026-03-01", technician: "João Silva", status: "scheduled" },
-  { id: 2, machine: "Defibrillator", type: "Corrective", date: "2026-02-27", technician: "Maria Santos", status: "in_progress" },
-  { id: 3, machine: "ECG Monitor", type: "Calibration", date: "2026-03-10", technician: "Carlos Rocha", status: "scheduled" },
-];
-
-const STATUS_COLORS: Record<string, string> = {
-  scheduled: "bg-blue-100 text-blue-700",
-  in_progress: "bg-yellow-100 text-yellow-700",
-  completed: "bg-green-100 text-green-700",
-};
-
-const STATUS_LABELS: Record<string, string> = {
+const KINDS: Record<string, string> = { preventive: "Preventiva", corrective: "Corretiva", calibration: "Calibração" };
+const STATUSES: Record<MaintenanceStatus, string> = {
   scheduled: "Agendada",
   in_progress: "Em Andamento",
   completed: "Concluída",
+  cancelled: "Cancelada",
 };
-
-const MAINTENANCE_STORAGE_KEY = "fpconnect_maintenance_schedule";
-
-function readSchedule() {
-  if (typeof window === "undefined") return SCHEDULED;
-  try {
-    const raw = localStorage.getItem(MAINTENANCE_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as typeof SCHEDULED) : SCHEDULED;
-  } catch {
-    return SCHEDULED;
-  }
-}
-
-function writeSchedule(schedule: typeof SCHEDULED) {
-  localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(schedule));
-}
+const FIELD = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-normal focus:outline-none focus:ring-2 focus:ring-[#0a7f86]";
+const EMPTY = { machine_id: "", kind: "preventive", scheduled_for: "", technician: "" };
 
 export default function MaintenancePage() {
-  const [schedule, setSchedule] = useState(readSchedule);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [machine, setMachine] = useState("");
-  const [date, setDate] = useState("");
-  const [type, setType] = useState("Preventive");
+  const { user } = useAuth();
+  const canWrite = (user?.access_level ?? 0) >= 2;
+  const { data, setData, failed, reload } = useLoad(api.getMaintenance);
+  const machines = useLoad(api.getMachines);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState(EMPTY);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const nextSchedule = [
-      {
-        id: Date.now(),
-        machine: machine.trim(),
-        type,
-        date,
-        technician: "Admin",
-        status: "scheduled",
-      },
-      ...schedule,
-    ];
-    setSchedule(nextSchedule);
-    writeSchedule(nextSchedule);
-    setModalOpen(false);
-    setMachine("");
-    setDate("");
-    setType("Preventive");
+  const set = (key: keyof typeof EMPTY) => (event: { target: { value: string } }) =>
+    setForm((current) => ({ ...current, [key]: event.target.value }));
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const created = await api.scheduleMaintenance({
+        machine_id: Number(form.machine_id),
+        kind: form.kind,
+        scheduled_for: form.scheduled_for,
+        technician: form.technician.trim() || null,
+      });
+      setData((current) => [created, ...(current ?? [])].sort((a, b) => b.scheduled_for.localeCompare(a.scheduled_for)));
+      setForm(EMPTY);
+      setOpen(false);
+    } catch {
+      setError("Não foi possível salvar. Tente de novo.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const changeStatus = async (item: Maintenance, status: MaintenanceStatus) => {
+    setError("");
+    try {
+      const updated = await api.updateMaintenanceStatus(item.id, status);
+      setData((current) => current?.map((entry) => (entry.id === updated.id ? updated : entry)) ?? null);
+    } catch {
+      setError("Não foi possível salvar. Tente de novo.");
+    }
   };
 
   return (
-    <div className="max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl">
       <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-3xl font-bold text-gray-900">Manutenção</h1>
-        <button
-          onClick={() => setModalOpen(true)}
-          className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 sm:w-auto"
-        >
-          Agendar Manutenção
-        </button>
+        {canWrite && Boolean(machines.data?.length) && (
+          <button type="button" onClick={() => { setError(""); setOpen(true); }} className="w-full rounded-lg bg-[#0b554f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#073e3b] sm:w-auto">
+            Agendar Manutenção
+          </button>
+        )}
       </div>
+      {canWrite && machines.data?.length === 0 && (
+        <p role="note" className="mb-4 rounded-lg border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm text-cyan-900">
+          <span>Para agendar, primeiro cadastre o equipamento.</span>{" "}
+          <Link href="/machines" className="font-semibold underline">Ir para Máquinas</Link>
+        </p>
+      )}
+      {error && !open && <p role="alert" className="mb-4 text-sm font-medium text-red-700">{error}</p>}
 
-      <div className="bg-white rounded-xl shadow overflow-x-auto">
-        <table className="w-full text-sm min-w-[600px]">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              {["Máquina", "Tipo", "Data", "Técnico", "Status"].map((h) => (
-                <th key={h} className="px-4 py-3 text-left font-semibold text-gray-600">
-                  {h}
-                </th>
+      {!data ? <LoadState failed={failed} onRetry={reload} /> : (
+        <div className="overflow-x-auto rounded-xl bg-white shadow">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50">
+              <tr>{["Equipamento", "Tipo", "Data prevista", "Técnico", "Status"].map((heading) => <th key={heading} className="px-4 py-3 text-left font-semibold text-gray-600">{heading}</th>)}</tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {data.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-600">Nenhuma manutenção registrada.</td></tr>}
+              {data.map((item) => (
+                <tr key={item.id}>
+                  <td className="px-4 py-3 font-medium text-gray-900">{`${item.machine_code} ${item.machine_name}`}</td>
+                  <td className="px-4 py-3 text-gray-600">{KINDS[item.kind] ?? item.kind}</td>
+                  <td className="px-4 py-3 text-gray-600">{formatDay(item.scheduled_for)}</td>
+                  <td className="px-4 py-3 text-gray-600">{item.technician ?? "Não informado"}</td>
+                  <td className="px-4 py-3">
+                    {canWrite ? (
+                      <select
+                        aria-label={`Status ${item.machine_code} ${item.scheduled_for}`}
+                        value={item.status}
+                        onChange={(event) => void changeStatus(item, event.target.value as MaintenanceStatus)}
+                        className="rounded-lg border border-gray-300 bg-white px-2 py-1"
+                      >
+                        {Object.entries(STATUSES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </select>
+                    ) : <span>{STATUSES[item.status]}</span>}
+                    {item.completed_on && <span className="mt-1 block text-xs text-gray-600">{formatDay(item.completed_on)}</span>}
+                  </td>
+                </tr>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {schedule.map((s) => (
-              <tr key={s.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 font-medium text-gray-900">{s.machine}</td>
-                <td className="px-4 py-3 text-gray-600">{s.type}</td>
-                <td className="px-4 py-3 text-gray-600">{s.date}</td>
-                <td className="px-4 py-3 text-gray-600">{s.technician}</td>
-                <td className="px-4 py-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${STATUS_COLORS[s.status]}`}>
-                    {STATUS_LABELS[s.status] ?? s.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </tbody>
+          </table>
+        </div>
+      )}
 
-      <Modal open={modalOpen} title="Agendar Manutenção" onClose={() => setModalOpen(false)}>
-        <Form onSubmit={handleSubmit} className="shadow-none p-0">
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Máquina</label>
-              <input
-                type="text"
-                value={machine}
-                onChange={(e) => setMachine(e.target.value)}
-                placeholder="Ex: MRI Scanner"
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
-              <select
-                value={type}
-                onChange={(e) => setType(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="Preventive">Preventiva</option>
-                <option value="Corrective">Corretiva</option>
-                <option value="Calibration">Calibração</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Data</label>
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-            </div>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
-              >
-                Agendar
-              </button>
-            </div>
+      <Modal open={open} title="Agendar Manutenção" onClose={() => setOpen(false)}>
+        <form onSubmit={submit} className="grid gap-4 text-sm font-medium text-gray-700">
+          <label className="grid gap-1"><span>Equipamento</span>
+            <select required value={form.machine_id} onChange={set("machine_id")} className={FIELD}>
+              <option value="">Escolha</option>
+              {machines.data?.map((machine) => <option key={machine.id} value={machine.id}>{`${machine.code} ${machine.name}`}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1"><span>Tipo</span>
+            <select value={form.kind} onChange={set("kind")} className={FIELD}>
+              {Object.entries(KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1"><span>Data prevista</span><input type="date" required value={form.scheduled_for} onChange={set("scheduled_for")} className={FIELD} /></label>
+          <label className="grid gap-1"><span>Técnico (opcional)</span><input maxLength={120} value={form.technician} onChange={set("technician")} className={FIELD} /></label>
+          {error && <p role="alert" className="text-red-700">{error}</p>}
+          <div className="flex justify-end gap-3">
+            <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-gray-300 px-4 py-2 hover:bg-gray-50">Cancelar</button>
+            <button type="submit" disabled={saving} className="rounded-lg bg-[#0b554f] px-4 py-2 font-semibold text-white hover:bg-[#073e3b] disabled:opacity-60">Agendar</button>
           </div>
-        </Form>
+        </form>
       </Modal>
     </div>
   );

@@ -86,6 +86,26 @@ Response 200:
 }
 ```
 
+## Clients
+
+Every record belongs to one client, and each account sees only its own client's
+records. An account without a client gets `403 Account is not linked to a client`.
+The master account picks the client with the `X-Organization-Id` header; any other
+account that sends another client's number gets `403`.
+
+| Endpoint | Minimum level | Purpose |
+| --- | --- | --- |
+| `GET /organizations`, `POST /organizations` | master | List and register clients |
+| `GET /machines/` | visitor | Equipment of the client |
+| `POST /machines/`, `PATCH /machines/{id}`, `DELETE /machines/{id}` | manager | Manage equipment; `409` when it has history |
+| `GET /maintenance` | visitor | Maintenance schedule |
+| `POST /maintenance`, `PATCH /maintenance/{id}` | user | Schedule and change status |
+| `GET /overview?days=30` | visitor | Figures calculated from the records |
+| `GET /overview/alerts` | visitor | What needs attention now |
+| `GET /overview/history` | visitor | Audit trail, with `kind`, `search`, `skip`, `limit` |
+
+---
+
 ## Tickets
 
 All ticket endpoints require `Authorization: Bearer <token>` header.

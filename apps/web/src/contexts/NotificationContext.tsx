@@ -8,6 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { onSessionEnd } from "@/services/session";
 
 export type NotificationType = "success" | "error" | "warning" | "info";
 
@@ -62,6 +63,9 @@ export function NotificationProvider({
       // ignore storage errors
     }
   }, [notifications]);
+
+  // Without this, the next save would bring back what the end of the session erased.
+  useEffect(() => onSessionEnd(() => setNotifications([])), []);
 
   const addNotification = useCallback(
     (type: NotificationType, title: string, message?: string) => {

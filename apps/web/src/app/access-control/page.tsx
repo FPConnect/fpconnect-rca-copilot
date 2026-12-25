@@ -6,7 +6,7 @@ import AccessGuard from "@/components/AccessGuard";
 import FilterBar from "@/components/FilterBar";
 import SearchBar from "@/components/SearchBar";
 import { useAuth } from "@/contexts/AuthContext";
-import { api, ApiError, CreateManagedUserPayload, ManagedRole, ManagedUser } from "@/services/api";
+import { api, ApiError, CreateManagedUserPayload, ManagedRole, ManagedUser, Organization } from "@/services/api";
 
 const ROLE_LEVELS: Record<ManagedRole, number> = {
   master: 5,
@@ -92,7 +92,12 @@ export default function AccessControlPage() {
   const [editRole, setEditRole] = useState<Exclude<ManagedRole, "master">>("user");
   const [editActive, setEditActive] = useState(true);
 
+  const [clients, setClients] = useState<Organization[]>([]);
+  const [editClient, setEditClient] = useState("");
+  const [clientName, setClientName] = useState("");
+
   const actorLevel = currentUser?.access_level ?? 0;
+  const isMaster = actorLevel >= 5;
   const availableRoles = useMemo(
     () => ROLE_OPTIONS.filter((option) => ROLE_LEVELS[option.value] < actorLevel),
     [actorLevel],
@@ -114,6 +119,41 @@ export default function AccessControlPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!isMaster) return;
+    let active = true;
+    api.getOrganizations()
+      .then((items) => {
+        if (active) setClients(items);
+      })
+      .catch((loadError: unknown) => {
+        if (active) setError(errorMessage(loadError));
+      });
+    return () => {
+      active = false;
+    };
+  }, [isMaster]);
+
+  async function createClient(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!clientName.trim()) return;
+    setSaving(true);
+    setError("");
+    setSuccess("");
+    try {
+      const created = await api.createOrganization(clientName.trim());
+      setClients((current) => [...current, created]);
+      setClientName("");
+      setSuccess("Cliente cadastrado. Agora ligue os usuários a ele.");
+    } catch (createError) {
+      setError(createError instanceof ApiError && createError.status === 409
+        ? "Já existe um cliente com esse nome."
+        : errorMessage(createError));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -141,6 +181,7 @@ export default function AccessControlPage() {
     setSuccess("");
     setEditRole(account.role);
     setEditActive(account.is_active);
+    setEditClient(account.organization_id ? String(account.organization_id) : "");
     setEditing(account);
   }
 
@@ -174,7 +215,11 @@ export default function AccessControlPage() {
     setError("");
     setSuccess("");
     try {
-      const updated = await api.updateManagedUser(editing.id, { role: editRole, is_active: editActive });
+      const updated = await api.updateManagedUser(editing.id, {
+        role: editRole,
+        is_active: editActive,
+        ...(isMaster && editClient && Number(editClient) !== editing.organization_id ? { organization_id: Number(editClient) } : {}),
+      });
       setUsers((current) => current.map((account) => (account.id === updated.id ? updated : account)));
       setEditing(null);
       setSuccess("Acesso atualizado. As sessões anteriores desse usuário foram revogadas.");
@@ -233,6 +278,13 @@ export default function AccessControlPage() {
           </div>
         )}
 
+        {isMaster && (
+          <form onSubmit={createClient} className="mb-6 flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end">
+            <label className="grid flex-1 gap-1.5 text-sm font-semibold text-slate-700"><span>Novo cliente</span><input required maxLength={120} value={clientName} onChange={(event) => setClientName(event.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 font-normal" /></label>
+            <button type="submit" disabled={saving} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50">Cadastrar cliente</button>
+          </form>
+        )}
+
         <div className="mb-4 flex flex-wrap gap-3">
           <SearchBar placeholder="Pesquisar usuários..." value={search} onChange={setSearch} className="w-full sm:w-72" />
           <FilterBar
@@ -247,16 +299,16 @@ export default function AccessControlPage() {
           <table className="w-full min-w-[760px] text-sm">
             <thead className="border-b border-slate-200 bg-slate-50">
               <tr>
-                {["Nome", "Email", "Perfil", "Nível", "Status", "Ações"].map((heading) => (
+                {["Nome", "Email", "Cliente", "Perfil", "Nível", "Status", "Ações"].map((heading) => (
                   <th key={heading} className="px-4 py-3 text-left font-semibold text-slate-600">{heading}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
-                <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-500"><Loader2 className="mx-auto mb-2 animate-spin" size={22} aria-hidden="true" />Carregando usuários...</td></tr>
+                <tr><td colSpan={7} className="px-4 py-12 text-center text-slate-500"><Loader2 className="mx-auto mb-2 animate-spin" size={22} aria-hidden="true" />Carregando usuários...</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-500">Nenhum usuário encontrado.</td></tr>
+                <tr><td colSpan={7} className="px-4 py-12 text-center text-slate-500">Nenhum usuário encontrado.</td></tr>
               ) : filtered.map((account) => (
                 <tr key={account.id} className="transition-colors hover:bg-slate-50">
                   <td className="px-4 py-3 font-semibold text-slate-950">
@@ -264,6 +316,7 @@ export default function AccessControlPage() {
                     {account.id === currentUser?.id && <span className="ml-2 text-xs font-medium text-cyan-700">Sua conta</span>}
                   </td>
                   <td className="px-4 py-3 text-slate-600">{account.email}</td>
+                  <td className="px-4 py-3 text-slate-600">{account.organization_name ?? <span className="font-semibold text-amber-800">Sem cliente</span>}</td>
                   <td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${ROLE_COLORS[account.role]}`}>{ROLE_LABELS[account.role]}</span></td>
                   <td className="px-4 py-3 font-semibold text-slate-700">{account.access_level}</td>
                   <td className="px-4 py-3">
@@ -298,6 +351,14 @@ export default function AccessControlPage() {
               <label className="grid gap-1.5 text-sm font-semibold text-slate-700 sm:col-span-2">Email<input required type="email" value={createForm.email} onChange={(event) => setCreateForm((current) => ({ ...current, email: event.target.value }))} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100" /></label>
               <label className="grid gap-1.5 text-sm font-semibold text-slate-700">Telefone<input maxLength={32} value={createForm.phone_number} onChange={(event) => setCreateForm((current) => ({ ...current, phone_number: event.target.value }))} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100" /></label>
               <label className="grid gap-1.5 text-sm font-semibold text-slate-700">Perfil<select value={createForm.role} onChange={(event) => setCreateForm((current) => ({ ...current, role: event.target.value as Exclude<ManagedRole, "master"> }))} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100">{availableRoles.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}</select></label>
+              {isMaster && (
+                <label className="grid gap-1.5 text-sm font-semibold text-slate-700 sm:col-span-2"><span>Cliente</span>
+                  <select required value={createForm.organization_id ?? ""} onChange={(event) => setCreateForm((current) => ({ ...current, organization_id: Number(event.target.value) }))} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal">
+                    <option value="" disabled>Escolha</option>
+                    {clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}
+                  </select>
+                </label>
+              )}
               <label className="grid gap-1.5 text-sm font-semibold text-slate-700 sm:col-span-2">Senha temporária<input required type="password" minLength={12} maxLength={72} value={createForm.password} onChange={(event) => setCreateForm((current) => ({ ...current, password: event.target.value }))} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100" /><span className="text-xs font-normal text-slate-500">Mínimo de 12 caracteres, com maiúscula, minúscula, número e símbolo.</span></label>
               <div className="flex justify-end gap-3 border-t border-slate-200 pt-4 sm:col-span-2">
                 <button type="button" onClick={() => setCreateOpen(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
@@ -317,6 +378,14 @@ export default function AccessControlPage() {
             </div>
             <form onSubmit={updateAccount} className="grid gap-5 p-6">
               <label className="grid gap-1.5 text-sm font-semibold text-slate-700">Perfil<select value={editRole} onChange={(event) => setEditRole(event.target.value as Exclude<ManagedRole, "master">)} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100">{availableRoles.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}</select></label>
+              {isMaster && (
+                <label className="grid gap-1.5 text-sm font-semibold text-slate-700"><span>Cliente</span>
+                  <select value={editClient} onChange={(event) => setEditClient(event.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal">
+                    <option value="" disabled>Sem cliente</option>
+                    {clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}
+                  </select>
+                </label>
+              )}
               <label className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 px-4 py-3">
                 <span><span className="block text-sm font-semibold text-slate-800">Conta ativa</span><span className="mt-0.5 block text-xs text-slate-500">Desativar impede novos acessos e encerra sessões existentes.</span></span>
                 <input type="checkbox" checked={editActive} onChange={(event) => setEditActive(event.target.checked)} className="h-5 w-5 accent-cyan-700" />

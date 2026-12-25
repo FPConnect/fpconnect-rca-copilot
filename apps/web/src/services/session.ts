@@ -1,6 +1,7 @@
 // Browser side of the session. The refresh token stays in an HttpOnly cookie;
 // page scripts only ever hold the short-lived access token.
 const TOKEN_KEY = "auth_token";
+const CLIENT_KEY = "opspecta_client";
 const ENDED_KEY = "opspecta_session_ended";
 const RENEW_AFTER_MS = 10 * 60 * 1000;
 const CHECK_EVERY_MS = 60 * 1000;
@@ -15,8 +16,20 @@ export function getAccessToken(): string | null {
   return typeof window === "undefined" ? null : sessionStorage.getItem(TOKEN_KEY);
 }
 
+/** Client chosen by the master account in this tab. The API checks the permission. */
+export function getChosenClient(): string | null {
+  return typeof window === "undefined" ? null : sessionStorage.getItem(CLIENT_KEY);
+}
+
+export function chooseClient(id: number) {
+  sessionStorage.setItem(CLIENT_KEY, String(id));
+}
+
 function forget() {
   sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(CLIENT_KEY);
+  // Notices quote ticket titles, so they must not reach the next person on this computer.
+  localStorage.removeItem("fpconnect_notifications");
   listeners.forEach((listener) => listener());
 }
 
@@ -66,6 +79,14 @@ export async function endSession(): Promise<void> {
   sessionStorage.removeItem(TOKEN_KEY);
   await fetch("/api/session", { method: "DELETE", cache: "no-store" }).catch(() => undefined);
   localStorage.setItem(ENDED_KEY, String(Date.now())); // Tells the other open tabs.
+}
+
+/** Runs when this browser's session ends, by logout or by expiry. */
+export function onSessionEnd(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /** Keeps the session alive while any tab is open, including after the computer sleeps. */

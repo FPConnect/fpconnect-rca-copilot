@@ -77,17 +77,17 @@ describe("clinical engineering web pages", () => {
 
     expect(await screen.findByText("Máquinas")).toBeInTheDocument();
     expect(await screen.findByText("Monitor Multiparamétrico")).toBeInTheDocument();
-    expect(screen.getByText("Atenção")).toBeInTheDocument();
+    expect(screen.getByText("Atenção", { selector: "span" })).toBeInTheDocument();
   });
 
   it("creates a ticket from the current ticket form", async () => {
     render(<IncidentsPage />);
 
-    fireEvent.change(screen.getByPlaceholderText("Ticket title"), {
+    fireEvent.change(screen.getByLabelText("O que aconteceu"), {
       target: { value: "Falha no monitor da UTI" },
     });
-    fireEvent.change(screen.getAllByRole("combobox")[0], { target: { value: "critical" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    fireEvent.change(screen.getByLabelText("Prioridade"), { target: { value: "critical" } });
+    fireEvent.click(screen.getByRole("button", { name: "Criar ticket" }));
 
     await waitFor(() => expect(mockedApi.createTicket).toHaveBeenCalled());
     expect(await screen.findByText("Falha no monitor da UTI")).toBeInTheDocument();
@@ -96,6 +96,7 @@ describe("clinical engineering web pages", () => {
   it("labels technical suggestions as unconfirmed and requiring review", async () => {
     render(<AnalyzePage />);
 
+    fireEvent.change(screen.getByLabelText("Chamado"), { target: { value: "101" } });
     fireEvent.click(screen.getByRole("button", { name: "Gerar hipótese (não confirmada)" }));
 
     expect(await screen.findByText("Sensor SpO2 com cabo intermitente")).toBeInTheDocument();

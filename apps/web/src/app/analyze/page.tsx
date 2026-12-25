@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api, type AnalyzeResponse } from "@/services/api";
 
 export default function AnalyzePage() {
-  const [ticketId, setTicketId] = useState("101");
+  const [ticketId, setTicketId] = useState("");
   const [description, setDescription] = useState("");
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -22,7 +22,7 @@ export default function AnalyzePage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setTicketId(params.get("ticket_id") ?? "101");
+    setTicketId(params.get("ticket_id") ?? "");
     // Server permissions are always enforced independently of this UI check.
     let active = true;
     api.getMe()

@@ -1,22 +1,37 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { AlertTriangle, Info, AlertOctagon } from "lucide-react";
-import SearchBar from "@/components/SearchBar";
+import Link from "next/link";
+import { useState } from "react";
+import { AlertOctagon, AlertTriangle, Info } from "lucide-react";
 import FilterBar from "@/components/FilterBar";
+import LoadState from "@/components/LoadState";
+import { useLoad } from "@/hooks/useLoad";
+import { formatDay } from "@/lib/format";
+import { api, Alert } from "@/services/api";
 
-const ALERTS = [
-  { id: 1, severity: "critical", message: "Defibrillator self-test failed", machine: "M004", time: "1 hour ago", acknowledged: false },
-  { id: 2, severity: "high", message: "ECG Monitor high latency (250ms)", machine: "M002", time: "5 min ago", acknowledged: false },
-  { id: 3, severity: "medium", message: "MRI Scanner scheduled maintenance due", machine: "M001", time: "2 hours ago", acknowledged: true },
-  { id: 4, severity: "low", message: "Patient Monitor log rotation", machine: "M005", time: "4 hours ago", acknowledged: true },
-];
+const SEVERITY: Record<Alert["severity"], { icon: typeof Info; box: string; text: string }> = {
+  critical: { icon: AlertOctagon, box: "bg-red-50 border-red-200", text: "text-red-800" },
+  high: { icon: AlertTriangle, box: "bg-orange-50 border-orange-200", text: "text-orange-800" },
+  medium: { icon: AlertTriangle, box: "bg-yellow-50 border-yellow-200", text: "text-yellow-800" },
+  low: { icon: Info, box: "bg-blue-50 border-blue-200", text: "text-blue-800" },
+};
 
-const SEVERITY_CONFIG: Record<string, { icon: typeof AlertOctagon; bg: string; text: string }> = {
-  critical: { icon: AlertOctagon, bg: "bg-red-50 border-red-200", text: "text-red-700" },
-  high: { icon: AlertTriangle, bg: "bg-orange-50 border-orange-200", text: "text-orange-700" },
-  medium: { icon: AlertTriangle, bg: "bg-yellow-50 border-yellow-200", text: "text-yellow-700" },
-  low: { icon: Info, bg: "bg-blue-50 border-blue-200", text: "text-blue-700" },
+const REASONS: Record<string, string> = {
+  ticket_open: "Ticket urgente em aberto desde",
+  device_offline: "Equipamento parado",
+  device_warning: "Equipamento em atenção",
+  maintenance_overdue: "Manutenção atrasada, prevista para",
+  maintenance_soon: "Manutenção nos próximos 7 dias, em",
+  contract_expired: "Contrato vencido em",
+  contract_soon: "Contrato vence em",
+  contract_sla: "SLA cumprido abaixo de 95%",
+};
+
+const PAGES: Record<Alert["kind"], string> = {
+  ticket: "/tickets",
+  device: "/machines",
+  maintenance: "/maintenance",
+  contract: "/contracts",
 };
 
 const FILTERS = [
@@ -31,108 +46,51 @@ const FILTERS = [
     ],
   },
   {
-    key: "status",
-    label: "Status",
+    key: "kind",
+    label: "Tipo",
     options: [
-      { label: "Pendente", value: "pending" },
-      { label: "Reconhecido", value: "acknowledged" },
+      { label: "Ticket", value: "ticket" },
+      { label: "Equipamento", value: "device" },
+      { label: "Manutenção", value: "maintenance" },
+      { label: "Contrato", value: "contract" },
     ],
   },
 ];
 
-const ALERTS_STORAGE_KEY = "fpconnect_alerts";
-
-function readAlerts() {
-  if (typeof window === "undefined") return ALERTS;
-  try {
-    const raw = localStorage.getItem(ALERTS_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as typeof ALERTS) : ALERTS;
-  } catch {
-    return ALERTS;
-  }
-}
-
-function writeAlerts(alerts: typeof ALERTS) {
-  localStorage.setItem(ALERTS_STORAGE_KEY, JSON.stringify(alerts));
-}
-
 export default function AlertsPage() {
-  const [alerts, setAlerts] = useState(readAlerts);
-  const [search, setSearch] = useState("");
+  const { data, failed, reload } = useLoad(api.getAlerts);
   const [filters, setFilters] = useState<Record<string, string>>({});
-
-  const acknowledge = (id: number) => {
-    setAlerts((prev) => {
-      const next = prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a));
-      writeAlerts(next);
-      return next;
-    });
-  };
-
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase();
-    return alerts.filter((a) => {
-      const matchSearch =
-        !q ||
-        a.message.toLowerCase().includes(q) ||
-        a.machine.toLowerCase().includes(q);
-      const matchSeverity = !filters.severity || a.severity === filters.severity;
-      const matchStatus =
-        !filters.status ||
-        (filters.status === "acknowledged" && a.acknowledged) ||
-        (filters.status === "pending" && !a.acknowledged);
-      return matchSearch && matchSeverity && matchStatus;
-    });
-  }, [alerts, search, filters]);
+  const visible = data?.filter(
+    (alert) => (!filters.severity || alert.severity === filters.severity) && (!filters.kind || alert.kind === filters.kind),
+  );
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold text-gray-900 mb-6">Alertas</h1>
-      <div className="mb-4 flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <SearchBar
-          placeholder="Pesquisar alertas..."
-          value={search}
-          onChange={setSearch}
-          className="w-full sm:w-64"
-        />
-        <FilterBar
-          filters={FILTERS}
-          values={filters}
-          onChange={(key, value) => setFilters((p) => ({ ...p, [key]: value }))}
-          onClear={() => setFilters({})}
-        />
+    <div className="mx-auto max-w-4xl">
+      <h1 className="text-3xl font-bold text-gray-900">Alertas</h1>
+      <p className="mb-6 mt-2 text-sm text-gray-600">Cada alerta some quando a causa é resolvida no registro de origem.</p>
+      <div className="mb-4">
+        <FilterBar filters={FILTERS} values={filters} onChange={(key, value) => setFilters((current) => ({ ...current, [key]: value }))} onClear={() => setFilters({})} />
       </div>
-      {filtered.length === 0 ? (
-        <div className="bg-white rounded-xl shadow p-8 text-center text-gray-400">
-          Nenhum alerta encontrado.
-        </div>
+      {!visible ? <LoadState failed={failed} onRetry={reload} /> : visible.length === 0 ? (
+        <p className="rounded-xl bg-white p-8 text-center text-gray-600 shadow">Nada pede atenção agora.</p>
       ) : (
-        <div className="space-y-3">
-          {filtered.map((a) => {
-            const { icon: Icon, bg, text } = SEVERITY_CONFIG[a.severity];
+        <ul className="space-y-3">
+          {visible.map((alert) => {
+            const { icon: Icon, box, text } = SEVERITY[alert.severity];
             return (
-              <div key={a.id} className={`border rounded-xl p-4 flex items-start gap-3 ${bg}`}>
-                <Icon size={20} className={text} />
+              <li key={`${alert.reason}-${alert.subject}-${alert.on}`} className={`flex items-start gap-3 rounded-xl border p-4 ${box}`}>
+                <Icon size={20} className={`shrink-0 ${text}`} aria-hidden="true" />
                 <div className="min-w-0 flex-1">
-                  <p className={`font-medium ${text}`}>{a.message}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    {a.machine} &middot; {a.time}
+                  <p className={`break-words font-medium ${text}`}>{alert.subject}</p>
+                  <p className="mt-0.5 text-sm text-gray-700">
+                    <span>{REASONS[alert.reason] ?? alert.reason}</span>{alert.on && <> <span>{formatDay(alert.on)}</span></>}
                   </p>
                 </div>
-                {!a.acknowledged ? (
-                  <button
-                    onClick={() => acknowledge(a.id)}
-                    className="shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-1 text-xs text-gray-700 transition-colors hover:bg-gray-50"
-                  >
-                    Reconhecer
-                  </button>
-                ) : (
-                  <span className="text-xs text-gray-400 italic">Reconhecido</span>
-                )}
-              </div>
+                <Link href={PAGES[alert.kind]} className="shrink-0 text-sm font-semibold text-[#0b554f] hover:underline">Abrir</Link>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

@@ -88,7 +88,6 @@ deployments. Keep the API allowlist restricted even when the web form is visible
    NEXT_PUBLIC_APP_VERSION=1.0.0
    NEXT_PUBLIC_SITE_URL=https://fpconnect.tec.br
    NEXT_PUBLIC_REGISTRATION_ENABLED=false
-   NEXT_PUBLIC_PREVIEW_MODE=false
    ```
 
 5. Add the production domain `fpconnect.tec.br` in **Vercel → Project → Settings → Domains**.
