@@ -21,7 +21,7 @@ const LISTS: {
   {
     name: "incomplete",
     label: "OS incompletas",
-    help: "Falta algum campo mínimo do registro de assistência técnica (RDC 665/2022, art. 129).",
+    help: "Falta algum campo mínimo do registro de assistência técnica.",
     headers: ["OS", "Linha", "Falta"],
     rows: (r) => r.incomplete.map((i) => [i.order, i.line, i.missing.join(", ")]),
   },

@@ -14,7 +14,7 @@ export default function BrandLogo({ inverse = false, compact = false, className 
   const language = useLanguagePreference();
   const tagline = language === "en-US"
     ? "Equipment records ready for health inspections"
-    : "Documentação dos equipamentos pronta para a Vigilância";
+    : "Documentação dos equipamentos pronta para inspeções";
 
   return (
     <span

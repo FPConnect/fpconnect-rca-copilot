@@ -32,12 +32,12 @@ const planOrder: PlanKey[] = ["basic", "premium", "vip", "consultoria"];
 const copy = {
   pt: {
     languageLabel: "Selecionar idioma",
-    brandTagline: "Documentação dos equipamentos pronta para a Vigilância",
+    brandTagline: "Documentação dos equipamentos pronta para inspeções",
     heroAlt: "Profissional de tecnologia em saúde analisando indicadores operacionais anonimizados",
-    badge: "Para clínicas de oftalmologia em SC e RS",
-    headline: "Documentação dos equipamentos pronta para a Vigilância",
+    badge: "Para clínicas de oftalmologia",
+    headline: "Documentação dos equipamentos pronta para inspeções",
     subtitle:
-      "A OPSPECTA faz o inventário, confere preventivas, calibrações e laudos e prepara a minuta do plano de gerenciamento que a RDC 509/2021 pede. Em até 7 dias úteis, a clínica recebe tudo organizado e a lista do que falta resolver.",
+      "A OPSPECTA faz o inventário, confere preventivas, calibrações e laudos e prepara a minuta do plano de gerenciamento, conforme as normas aplicáveis no seu país. Em até 7 dias úteis, a clínica recebe tudo organizado e a lista do que falta resolver.",
     cta: "Conversar sobre a minha clínica",
     secondaryCta: "Acessar plataforma",
     resourceCta: "Checklist gratuito de OS",
@@ -51,7 +51,7 @@ const copy = {
       { label: "Pessoa de contato na clínica", value: "1", icon: Stethoscope },
       { label: "Prazo-alvo", value: "7 dias úteis", icon: Clock3 },
     ],
-    sectionEyebrow: "Conforme a RDC 509/2021",
+    sectionEyebrow: "Conforme as normas de cada país",
     sectionTitle: "Saiba o que a clínica tem, o que venceu e o que falta.",
     highlights: [
       {
@@ -66,14 +66,14 @@ const copy = {
       },
       {
         icon: ShieldCheck,
-        title: "Plano para a RDC 509",
-        description: "Minuta do plano de gerenciamento, para revisão e assinatura do responsável da clínica.",
+        title: "Plano de gerenciamento",
+        description: "Minuta do plano, para revisão e assinatura do responsável da clínica.",
       },
     ],
     pilotEyebrow: "Diagnóstico da documentação",
     pilotTitle: "O que a clínica recebe",
     pilotIntro:
-      "O trabalho é feito por profissional com CREA ativo e mais de 13 anos de campo com equipamentos médicos, a partir de fotos das etiquetas e dos laudos que a clínica já tem. Nenhum dado de paciente é usado.",
+      "O trabalho é feito por profissionais capacitados e certificados, a partir de fotos das etiquetas e dos laudos que a clínica já tem. Nenhum dado de paciente é usado.",
     pilotOutcomes: [
       {
         title: "Pasta organizada",
@@ -84,8 +84,8 @@ const copy = {
         description: "Pendências em ordem de prioridade para os próximos 90 dias.",
       },
       {
-        title: "Alertas da Anvisa",
-        description: "Pesquisa de alertas e recolhimentos publicados para os modelos da clínica.",
+        title: "Alertas de segurança",
+        description: "Pesquisa de alertas e recolhimentos publicados por fabricantes e autoridades de saúde para os modelos da clínica.",
       },
     ],
     pilotCta: "Conhecer o diagnóstico",
@@ -96,7 +96,7 @@ const copy = {
       { number: "03", title: "Entregar", text: "Apresentamos o resultado em 30 minutos, com a minuta do plano e as prioridades." },
     ],
     plansTitle: "Escolha pelo tamanho da clínica",
-    plansText: "Manutenção, calibração e laudos novos não estão incluídos. Quando faltar algum, indicamos quem pode executar. A decisão da fiscalização é sempre da Vigilância Sanitária.",
+    plansText: "Manutenção, calibração e laudos novos não estão incluídos. Quando faltar algum, indicamos quem pode executar. A decisão da inspeção é sempre da autoridade de saúde local.",
     chooseTitle: "Selecione um serviço",
     planHint: "O valor é informado na proposta, depois de confirmar a quantidade de equipamentos. Emitimos nota fiscal.",
     plans: {
@@ -105,14 +105,14 @@ const copy = {
         label: "Clínica pequena",
         cta: "Pedir proposta",
         description: "Diagnóstico da documentação para até 15 equipamentos. Prazo-alvo: 7 dias úteis.",
-        included: ["Inventário e situação de cada equipamento", "Minuta do plano para a RDC 509", "Lista de prioridades para 90 dias"],
+        included: ["Inventário e situação de cada equipamento", "Minuta do plano de gerenciamento", "Lista de prioridades para 90 dias"],
       },
       premium: {
         name: "16 a 30 equipamentos",
         label: "Clínica maior",
         cta: "Pedir proposta",
         description: "O mesmo diagnóstico para clínicas com 16 a 30 equipamentos. Prazo-alvo: 7 dias úteis.",
-        included: ["Inventário e situação de cada equipamento", "Minuta do plano para a RDC 509", "Lista de prioridades para 90 dias"],
+        included: ["Inventário e situação de cada equipamento", "Minuta do plano de gerenciamento", "Lista de prioridades para 90 dias"],
       },
       vip: {
         name: "Acompanhamento mensal",
@@ -134,10 +134,10 @@ const copy = {
     languageLabel: "Select language",
     brandTagline: "Equipment records ready for health inspections",
     heroAlt: "Healthcare technology professional reviewing anonymized operational indicators",
-    badge: "For eye clinics in southern Brazil",
+    badge: "For eye clinics",
     headline: "Equipment records ready for health inspections",
     subtitle:
-      "OPSPECTA builds the inventory, checks maintenance, calibration and reports, and drafts the management plan required by Brazil's RDC 509/2021. Within 7 business days the clinic has its records organized and a list of what is missing.",
+      "OPSPECTA builds the inventory, checks maintenance, calibration and reports, and drafts the management plan, following the rules that apply in your country. Within 7 business days the clinic has its records organized and a list of what is missing.",
     cta: "Talk about my clinic",
     secondaryCta: "Access platform",
     resourceCta: "Free work-order checklist (PT)",
@@ -151,7 +151,7 @@ const copy = {
       { label: "Contact person at the clinic", value: "1", icon: Stethoscope },
       { label: "Target timeline", value: "7 business days", icon: Clock3 },
     ],
-    sectionEyebrow: "Based on RDC 509/2021",
+    sectionEyebrow: "Based on each country's rules",
     sectionTitle: "Know what the clinic has, what is overdue and what is missing.",
     highlights: [
       {
@@ -166,14 +166,14 @@ const copy = {
       },
       {
         icon: ShieldCheck,
-        title: "RDC 509 plan",
-        description: "Draft management plan, for review and signature by the clinic's responsible professional.",
+        title: "Management plan",
+        description: "Draft plan, for review and signature by the clinic's responsible professional.",
       },
     ],
     pilotEyebrow: "Records assessment",
     pilotTitle: "What the clinic receives",
     pilotIntro:
-      "The work is done by a professional with active CREA registration and over 13 years in the field, using photos of the device labels and the reports the clinic already has. No patient data is used.",
+      "The work is done by trained and certified professionals, using photos of the device labels and the reports the clinic already has. No patient data is used.",
     pilotOutcomes: [
       {
         title: "Organized folder",
@@ -184,8 +184,8 @@ const copy = {
         description: "Open items in order of priority for the next 90 days.",
       },
       {
-        title: "Anvisa alerts",
-        description: "A search of published alerts and recalls for the clinic's models.",
+        title: "Safety alerts",
+        description: "A search of alerts and recalls published by manufacturers and health authorities for the clinic's models.",
       },
     ],
     pilotCta: "Explore the assessment",
@@ -196,7 +196,7 @@ const copy = {
       { number: "03", title: "Deliver", text: "We present the result in 30 minutes, with the draft plan and priorities." },
     ],
     plansTitle: "Choose by clinic size",
-    plansText: "Maintenance, calibration and new reports are not included. When one is missing, we indicate who can perform it. Inspection decisions always rest with the health authority.",
+    plansText: "Maintenance, calibration and new reports are not included. When one is missing, we indicate who can perform it. Inspection decisions always rest with the local health authority.",
     chooseTitle: "Select a service",
     planHint: "The price is stated in the proposal once the number of devices is confirmed. We issue an invoice.",
     plans: {
@@ -205,14 +205,14 @@ const copy = {
         label: "Small clinic",
         cta: "Request a proposal",
         description: "Records assessment for up to 15 devices. Target: 7 business days.",
-        included: ["Inventory and status of each device", "Draft RDC 509 plan", "90-day priority list"],
+        included: ["Inventory and status of each device", "Draft management plan", "90-day priority list"],
       },
       premium: {
         name: "16 to 30 devices",
         label: "Larger clinic",
         cta: "Request a proposal",
         description: "The same assessment for clinics with 16 to 30 devices. Target: 7 business days.",
-        included: ["Inventory and status of each device", "Draft RDC 509 plan", "90-day priority list"],
+        included: ["Inventory and status of each device", "Draft management plan", "90-day priority list"],
       },
       vip: {
         name: "Monthly follow-up",

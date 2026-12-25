@@ -21,8 +21,8 @@ type Locale = "pt" | "en";
 const copy = {
   pt: {
     badge: "Para clínicas · remoto",
-    title: "Documentação dos equipamentos pronta para a Vigilância.",
-    subtitle: "A clínica recebe o inventário dos equipamentos, o que está em dia, vencido ou sem laudo e a minuta do plano de gerenciamento da RDC 509/2021.",
+    title: "Documentação dos equipamentos pronta para inspeções.",
+    subtitle: "A clínica recebe o inventário dos equipamentos, o que está em dia, vencido ou sem laudo e a minuta do plano de gerenciamento.",
     commercialLabel: "Valor",
     commercialTitle: "Conforme a quantidade de equipamentos",
     commercialText: "O valor é informado na proposta. Manutenção, calibração e laudos novos não estão incluídos.",
@@ -32,7 +32,7 @@ const copy = {
     deliverables: [
       "Inventário com marca, modelo, número de série, local e idade",
       "Situação de preventiva, calibração, segurança elétrica e laudos",
-      "Pesquisa de alertas e recolhimentos da Anvisa para os modelos da clínica",
+      "Pesquisa de alertas e recolhimentos publicados para os modelos da clínica",
       "Minuta do plano de gerenciamento, para revisão do responsável",
       "Pasta digital organizada por equipamento",
       "Lista de prioridades para 90 dias e reunião de 30 minutos",
@@ -53,13 +53,13 @@ const copy = {
     nextText: "Se a clínica quiser, mantemos o inventário, a agenda e os registros atualizados todo mês. Também podemos analisar ordens de serviço e códigos de erro como serviço extra.",
     nextCta: "Falar com a OPSPECTA",
     fitTitle: "Ideal para",
-    fit: "Clínicas de oftalmologia em SC e RS com até 30 equipamentos.",
-    note: "O diagnóstico não substitui manutenção, laudo técnico ou responsável técnico. A decisão da fiscalização é da Vigilância Sanitária.",
+    fit: "Clínicas de oftalmologia com até 30 equipamentos.",
+    note: "O diagnóstico não substitui manutenção, laudo técnico ou responsável técnico. A decisão da inspeção é da autoridade de saúde local.",
   },
   en: {
     badge: "For clinics · remote",
     title: "Equipment records ready for health inspections.",
-    subtitle: "The clinic receives its equipment inventory, what is up to date, overdue or without a report, and a draft of the management plan required by RDC 509/2021.",
+    subtitle: "The clinic receives its equipment inventory, what is up to date, overdue or without a report, and a draft of the management plan.",
     commercialLabel: "Price",
     commercialTitle: "Based on the number of devices",
     commercialText: "The price is stated in the proposal. Maintenance, calibration and new reports are not included.",
@@ -69,7 +69,7 @@ const copy = {
     deliverables: [
       "Inventory with brand, model, serial number, location and age",
       "Status of maintenance, calibration, electrical safety and reports",
-      "Search of Anvisa alerts and recalls for the clinic's models",
+      "Search of published alerts and recalls for the clinic's models",
       "Draft management plan, for review by the responsible professional",
       "Digital folder organized by device",
       "90-day priority list and a 30-minute meeting",
@@ -90,8 +90,8 @@ const copy = {
     nextText: "If the clinic wishes, we keep the inventory, schedule and records updated every month. We can also review work orders and error codes as an extra service.",
     nextCta: "Talk to OPSPECTA",
     fitTitle: "Best fit",
-    fit: "Eye clinics in southern Brazil with up to 30 devices.",
-    note: "The assessment does not replace maintenance, technical reports or a responsible professional. Inspection decisions rest with the health authority.",
+    fit: "Eye clinics with up to 30 devices.",
+    note: "The assessment does not replace maintenance, technical reports or a responsible professional. Inspection decisions rest with the local health authority.",
   },
 } as const;
 

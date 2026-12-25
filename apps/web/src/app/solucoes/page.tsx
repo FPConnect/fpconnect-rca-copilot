@@ -5,20 +5,20 @@ import BrandLogo from "@/components/BrandLogo";
 
 export const metadata: Metadata = {
   title: "Serviços para clínicas | OPSPECTA",
-  description: "Documentação dos equipamentos para a Vigilância Sanitária e análise de ordens de serviço e códigos de erro.",
+  description: "Documentação dos equipamentos para inspeções e análise de ordens de serviço e códigos de erro.",
   alternates: { canonical: "/solucoes" },
   openGraph: {
     title: "Serviços OPSPECTA para clínicas",
-    description: "Comece pela documentação dos equipamentos conforme a RDC 509/2021.",
+    description: "Comece pela documentação dos equipamentos.",
     url: "/solucoes",
   },
 };
 
 const now = [
   {
-    name: "Documentação dos equipamentos pronta para a Vigilância",
+    name: "Documentação dos equipamentos pronta para inspeções",
     category: "Oferta principal",
-    context: "Para clínicas que precisam mostrar o controle dos equipamentos conforme a RDC 509/2021.",
+    context: "Para clínicas que precisam mostrar o controle dos equipamentos em uma inspeção.",
     details: "Inventário, situação de preventivas, calibrações e laudos, minuta do plano de gerenciamento e lista do que falta resolver.",
     timeline: "Referência: 7 dias úteis após o envio das fotos e dos registros.",
     button: "Conhecer o diagnóstico",
@@ -73,7 +73,7 @@ export default function SolucoesPage() {
       <section className="marketing-hero bg-[#071a3d] px-5 py-16 text-white sm:px-8">
         <div className="mx-auto max-w-[1120px]">
           <span className="rounded-full border border-[#18c8c0]/50 px-4 py-2 text-sm font-bold text-[#5ee9e0]">Serviços OPSPECTA para clínicas</span>
-          <h1 className="mt-7 max-w-4xl text-4xl font-black leading-tight sm:text-5xl">Documentação dos equipamentos pronta para a Vigilância.</h1>
+          <h1 className="mt-7 max-w-4xl text-4xl font-black leading-tight sm:text-5xl">Documentação dos equipamentos pronta para inspeções.</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-200">
             Organizamos o inventário, os laudos e o plano de gerenciamento da clínica e mostramos o que falta.
             Não substituímos a manutenção, o diagnóstico clínico nem as decisões dos profissionais responsáveis.
@@ -165,7 +165,7 @@ export default function SolucoesPage() {
         </div>
       </section>
       <footer className="border-t border-slate-200 bg-white px-5 py-8 text-sm text-slate-600 sm:px-8">
-        <div className="mx-auto max-w-[1120px]">© {new Date().getFullYear()} OPSPECTA · Documentação dos equipamentos pronta para a Vigilância.</div>
+        <div className="mx-auto max-w-[1120px]">© {new Date().getFullYear()} OPSPECTA · Documentação dos equipamentos pronta para inspeções.</div>
       </footer>
     </main>
   );

@@ -35,7 +35,7 @@ describe("display name and commercial claims", () => {
       expect(wordmark).toHaveClass("brand-wordmark");
       expect(wordmark).toHaveTextContent("OPSPECTA");
     });
-    expect(screen.getByRole("heading", { level: 1, name: "Documentação dos equipamentos pronta para a Vigilância" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Documentação dos equipamentos pronta para inspeções" })).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner]")).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner] img"))
       .toHaveAttribute("src", expect.stringContaining("opspecta-brand-banner.jpg"));
@@ -105,9 +105,21 @@ describe("display name and commercial claims", () => {
     expect(screen.getAllByLabelText("OPSPECTA - Equipment records ready for health inspections").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "PT" }));
-    expect(screen.getByRole("heading", { name: "Documentação dos equipamentos pronta para a Vigilância." })).toBeInTheDocument();
-    expect(screen.getAllByLabelText("OPSPECTA - Documentação dos equipamentos pronta para a Vigilância").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "Documentação dos equipamentos pronta para inspeções." })).toBeInTheDocument();
+    expect(screen.getAllByLabelText("OPSPECTA - Documentação dos equipamentos pronta para inspeções").length).toBeGreaterThan(0);
   });
+
+  it.each([["home", LandingPage, "Português", "English"], ["diagnostic", DiagnosticPage, "PT", "EN"]] as const)(
+    "keeps the %s page free of a single country's rules and personal credentials",
+    (_name, Page, portuguese, english) => {
+      const local = /RDC|Anvisa|Vigilância Sanitária|CREA|13 anos|13 years|Brazil|em SC/;
+      render(<Page />);
+      fireEvent.click(screen.getByRole("button", { name: portuguese }));
+      expect(document.body.textContent).not.toMatch(local);
+      fireEvent.click(screen.getByRole("button", { name: english }));
+      expect(document.body.textContent).not.toMatch(local);
+    },
+  );
 
   it("keeps the illustrative-data and privacy caveats on the detailed demonstration page", () => {
     render(<DemonstracaoPage />);
