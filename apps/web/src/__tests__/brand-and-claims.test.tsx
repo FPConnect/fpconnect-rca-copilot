@@ -52,22 +52,22 @@ describe("display name and commercial claims", () => {
     expect(document.documentElement).toHaveAttribute("lang", "pt-BR");
     expect(screen.queryByText("Amostra inicial de tickets")).not.toBeInTheDocument();
     expect(screen.queryByText("20")).not.toBeInTheDocument();
-    expect(screen.getByText("Até 30")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Até 15 equipamentos Clínica pequena$/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^16 a 30 equipamentos Clínica maior$/ })).toBeInTheDocument();
+    expect(screen.getByText("Todos os tipos")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Até 30 equipamentos Diagnóstico$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Mais de 30 equipamentos Diagnóstico ampliado$/ })).toBeInTheDocument();
     expect(screen.queryByText("Basic")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /^16 a 30 equipamentos Clínica maior$/ }));
-    expect(screen.getByText(/para clínicas com 16 a 30 equipamentos/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Mais de 30 equipamentos Diagnóstico ampliado$/ }));
+    expect(screen.getByText(/O prazo é combinado na proposta/)).toBeInTheDocument();
     expect(screen.queryByText(/R\$/)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "English" }));
     expect(document.documentElement).toHaveAttribute("lang", "en-US");
     expect(JSON.parse(localStorage.getItem("fpconnect_system_preferences") ?? "{}"))
       .toEqual(expect.objectContaining({ language: "en-US" }));
-    expect(screen.getByText("Assessment for clinics")).toBeInTheDocument();
-    expect(screen.getByText("Up to 30")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^16 to 30 devices Larger clinic$/ })).toBeInTheDocument();
+    expect(screen.getByText("For clinics, laboratories and hospitals")).toBeInTheDocument();
+    expect(screen.getByText("All types")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^More than 30 devices Extended assessment$/ })).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner] img"))
       .toHaveAttribute("src", expect.stringContaining("opspecta-brand-banner-en.png"));
     expect(screen.getByAltText("OPSPECTA - Equipment records ready for health inspections"))
@@ -81,7 +81,7 @@ describe("display name and commercial claims", () => {
 
     expect(screen.getByRole("heading", {
       level: 2,
-      name: "O que a clínica recebe",
+      name: "O que vocês recebem",
     })).toBeInTheDocument();
     expect(screen.getByText(/Nenhum dado de paciente é usado/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Conhecer o diagnóstico" })).toHaveAttribute("href", "/diagnostic");
@@ -91,7 +91,7 @@ describe("display name and commercial claims", () => {
 
     expect(screen.getByRole("heading", {
       level: 2,
-      name: "What the clinic receives",
+      name: "What you receive",
     })).toBeInTheDocument();
     expect(screen.getByText(/No patient data is used/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Explore the assessment" })).toHaveAttribute("href", "/diagnostic");
@@ -110,9 +110,9 @@ describe("display name and commercial claims", () => {
   });
 
   it.each([["home", LandingPage, "Português", "English"], ["diagnostic", DiagnosticPage, "PT", "EN"]] as const)(
-    "keeps the %s page free of a single country's rules and personal credentials",
+    "keeps the %s page free of a single country's rules, one specialty and personal credentials",
     (_name, Page, portuguese, english) => {
-      const local = /RDC|Anvisa|Vigilância Sanitária|CREA|13 anos|13 years|Brazil|em SC/;
+      const local = /RDC|Anvisa|Vigilância Sanitária|CREA|13 anos|13 years|Brazil|em SC|oftalmo|eye clinic/i;
       render(<Page />);
       fireEvent.click(screen.getByRole("button", { name: portuguese }));
       expect(document.body.textContent).not.toMatch(local);
