@@ -46,7 +46,7 @@ Deploy the full stack for free using managed cloud services — no server manage
    SMTP_PORT=587
    SMTP_USERNAME=<mailbox that sends the registration codes>
    SMTP_PASSWORD=<app password of that mailbox, never the normal password>
-   CORS_ORIGINS=["https://fpconnect.tec.br","https://www.fpconnect.tec.br"]
+   CORS_ORIGINS=["https://www.opspecta.com.br"]
    SECRET_KEY=<generate: python -c "import secrets; print(secrets.token_hex(32))">
    REFRESH_SECRET_KEY=<generate a separate secret with at least 32 characters>
    ALGORITHM=HS256

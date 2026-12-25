@@ -20,6 +20,11 @@ def test_production_is_the_default_and_test_account_seeding_is_disabled(monkeypa
     )
     assert settings.app_env == "production"
     assert settings.seed_test_accounts is False
+    # A deployment that lists only the old domain still accepts the official site.
+    assert settings.cors_origins == [
+        "https://fpconnect.tec.br",
+        "https://www.opspecta.com.br",
+    ]
 
 
 def test_production_requires_explicit_signing_keys():

@@ -6,6 +6,9 @@ from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+OFFICIAL_SITE = "https://www.opspecta.com.br"
+
+
 class Settings(BaseSettings):
     """Application settings."""
 
@@ -112,6 +115,10 @@ class Settings(BaseSettings):
             not origin.startswith("https://") for origin in self.cors_origins
         ):
             raise ValueError("Production CORS origins must use HTTPS")
+        # The other domains redirect here, so a deployment that forgets this
+        # origin would block every login from the browser.
+        if self.app_env != "development" and OFFICIAL_SITE not in self.cors_origins:
+            self.cors_origins = [*self.cors_origins, OFFICIAL_SITE]
         if (
             self.app_env != "development"
             and self.public_registration_enabled
