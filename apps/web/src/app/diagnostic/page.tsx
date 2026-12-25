@@ -20,9 +20,9 @@ type Locale = "pt" | "en";
 
 const copy = {
   pt: {
-    badge: "Para clínicas · remoto",
+    badge: "Para clínicas, laboratórios e hospitais · remoto",
     title: "Documentação dos equipamentos pronta para inspeções.",
-    subtitle: "A clínica recebe o inventário dos equipamentos, o que está em dia, vencido ou sem laudo e a minuta do plano de gerenciamento.",
+    subtitle: "Vocês recebem o inventário dos equipamentos, o que está em dia, vencido ou sem laudo e a minuta do plano de gerenciamento.",
     commercialLabel: "Valor",
     commercialTitle: "Conforme a quantidade de equipamentos",
     commercialText: "O valor é informado na proposta. Manutenção, calibração e laudos novos não estão incluídos.",
@@ -32,7 +32,7 @@ const copy = {
     deliverables: [
       "Inventário com marca, modelo, número de série, local e idade",
       "Situação de preventiva, calibração, segurança elétrica e laudos",
-      "Pesquisa de alertas e recolhimentos publicados para os modelos da clínica",
+      "Pesquisa de alertas e recolhimentos publicados para os modelos do inventário",
       "Minuta do plano de gerenciamento, para revisão do responsável",
       "Pasta digital organizada por equipamento",
       "Lista de prioridades para 90 dias e reunião de 30 minutos",
@@ -41,25 +41,25 @@ const copy = {
     inputs: [
       "Fotos das etiquetas dos equipamentos",
       "Laudos, notas e contratos que já existem",
-      "Uma pessoa de contato na clínica",
+      "Uma pessoa de contato na equipe",
     ],
     timelineTitle: "Prazo-alvo",
-    timeline: "7 dias úteis após o envio das fotos e dos registros",
+    timeline: "7 dias úteis após o envio das fotos e dos registros, para até 30 equipamentos. Acima disso, o prazo é combinado na proposta.",
     scopeTitle: "Escopo",
-    scope: "Até 30 equipamentos · trabalho remoto · visita opcional",
+    scope: "Equipamentos de qualquer tipo, marca ou modelo · trabalho remoto · visita opcional",
     privacyTitle: "Dados e confidencialidade",
     privacy: "Não envie dados de pacientes nem senhas. Combinamos o canal, o acesso e o prazo de guarda dos arquivos antes do envio.",
     nextTitle: "Depois do diagnóstico",
-    nextText: "Se a clínica quiser, mantemos o inventário, a agenda e os registros atualizados todo mês. Também podemos analisar ordens de serviço e códigos de erro como serviço extra.",
+    nextText: "Se vocês quiserem, mantemos o inventário, a agenda e os registros atualizados todo mês. Também podemos analisar ordens de serviço e códigos de erro como serviço extra.",
     nextCta: "Falar com a OPSPECTA",
     fitTitle: "Ideal para",
-    fit: "Clínicas de oftalmologia com até 30 equipamentos.",
+    fit: "Clínicas, laboratórios e hospitais com equipamentos médicos ou de laboratório.",
     note: "O diagnóstico não substitui manutenção, laudo técnico ou responsável técnico. A decisão da inspeção é da autoridade de saúde local.",
   },
   en: {
-    badge: "For clinics · remote",
+    badge: "For clinics, laboratories and hospitals · remote",
     title: "Equipment records ready for health inspections.",
-    subtitle: "The clinic receives its equipment inventory, what is up to date, overdue or without a report, and a draft of the management plan.",
+    subtitle: "You receive your equipment inventory, what is up to date, overdue or without a report, and a draft of the management plan.",
     commercialLabel: "Price",
     commercialTitle: "Based on the number of devices",
     commercialText: "The price is stated in the proposal. Maintenance, calibration and new reports are not included.",
@@ -69,7 +69,7 @@ const copy = {
     deliverables: [
       "Inventory with brand, model, serial number, location and age",
       "Status of maintenance, calibration, electrical safety and reports",
-      "Search of published alerts and recalls for the clinic's models",
+      "Search of published alerts and recalls for the models in the inventory",
       "Draft management plan, for review by the responsible professional",
       "Digital folder organized by device",
       "90-day priority list and a 30-minute meeting",
@@ -78,19 +78,19 @@ const copy = {
     inputs: [
       "Photos of the device labels",
       "Existing reports, invoices and contracts",
-      "One contact person at the clinic",
+      "One contact person on your team",
     ],
     timelineTitle: "Target timeline",
-    timeline: "7 business days after receiving the photos and records",
+    timeline: "7 business days after receiving the photos and records, for up to 30 devices. Above that, the timeline is agreed in the proposal.",
     scopeTitle: "Scope",
-    scope: "Up to 30 devices · remote work · optional visit",
+    scope: "Equipment of any type, brand or model · remote work · optional visit",
     privacyTitle: "Data and confidentiality",
     privacy: "Do not send patient data or passwords. We agree on the channel, access and retention period before any files are sent.",
     nextTitle: "After the assessment",
-    nextText: "If the clinic wishes, we keep the inventory, schedule and records updated every month. We can also review work orders and error codes as an extra service.",
+    nextText: "If you wish, we keep the inventory, schedule and records updated every month. We can also review work orders and error codes as an extra service.",
     nextCta: "Talk to OPSPECTA",
     fitTitle: "Best fit",
-    fit: "Eye clinics with up to 30 devices.",
+    fit: "Clinics, laboratories and hospitals with medical or laboratory equipment.",
     note: "The assessment does not replace maintenance, technical reports or a responsible professional. Inspection decisions rest with the local health authority.",
   },
 } as const;
@@ -102,8 +102,8 @@ export default function DiagnosticPage() {
     "https://wa.me/5547996789861?text=" +
     encodeURIComponent(
       locale === "pt"
-        ? "Olá! Quero uma proposta para organizar a documentação dos equipamentos da clínica."
-        : "Hi! I would like a proposal to organize my clinic's equipment records."
+        ? "Olá! Quero uma proposta para organizar a documentação dos meus equipamentos."
+        : "Hi! I would like a proposal to organize my equipment records."
     );
 
   return (

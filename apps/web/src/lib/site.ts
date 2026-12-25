@@ -15,7 +15,7 @@ export const organizationJsonLd = {
       logo: `${SITE_URL}/brand/opspecta-logo.png`,
       image: `${SITE_URL}/brand/opspecta-hero.png`,
       description:
-        "Documentação dos equipamentos pronta para inspeções: inventário, situação dos laudos e minuta do plano de gerenciamento para clínicas.",
+        "Documentação dos equipamentos pronta para inspeções: inventário, situação dos laudos e minuta do plano de gerenciamento para clínicas, laboratórios e hospitais.",
       foundingDate: "2025",
       address: {
         "@type": "PostalAddress",

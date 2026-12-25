@@ -34,30 +34,30 @@ const copy = {
     languageLabel: "Selecionar idioma",
     brandTagline: "Documentação dos equipamentos pronta para inspeções",
     heroAlt: "Profissional de tecnologia em saúde analisando indicadores operacionais anonimizados",
-    badge: "Para clínicas de oftalmologia",
+    badge: "Para clínicas, laboratórios e hospitais",
     headline: "Documentação dos equipamentos pronta para inspeções",
     subtitle:
-      "A OPSPECTA faz o inventário, confere preventivas, calibrações e laudos e prepara a minuta do plano de gerenciamento, conforme as normas aplicáveis no seu país. Em até 7 dias úteis, a clínica recebe tudo organizado e a lista do que falta resolver.",
-    cta: "Conversar sobre a minha clínica",
+      "A OPSPECTA faz o inventário, confere preventivas, calibrações e laudos e prepara a minuta do plano de gerenciamento, conforme as normas aplicáveis no seu país. O serviço vale para equipamentos médicos e de laboratório de qualquer tipo, marca ou modelo.",
+    cta: "Falar com a OPSPECTA",
     secondaryCta: "Acessar plataforma",
     resourceCta: "Checklist gratuito de OS",
     resourceHeading: "Antes de medir, qualifique os registros.",
     resourceDescription: "Use oito perguntas práticas para identificar lacunas em históricos de manutenção, sem expor dados sensíveis.",
     resourceLink: "Ver checklist gratuito",
     solutionsLink: "Conhecer soluções",
-    pilotReference: "Diagnóstico para clínicas",
+    pilotReference: "Diagnóstico da documentação",
     kpis: [
-      { label: "Equipamentos médicos", value: "Até 30", icon: Server },
-      { label: "Pessoa de contato na clínica", value: "1", icon: Stethoscope },
-      { label: "Prazo-alvo", value: "7 dias úteis", icon: Clock3 },
+      { label: "Médicos e de laboratório", value: "Todos os tipos", icon: Server },
+      { label: "Pessoa de contato na equipe", value: "1", icon: Stethoscope },
+      { label: "Prazo-alvo, até 30 equipamentos", value: "7 dias úteis", icon: Clock3 },
     ],
     sectionEyebrow: "Conforme as normas de cada país",
-    sectionTitle: "Saiba o que a clínica tem, o que venceu e o que falta.",
+    sectionTitle: "Saiba o que vocês têm, o que venceu e o que falta.",
     highlights: [
       {
         icon: Activity,
         title: "Inventário completo",
-        description: "Marca, modelo, número de série, local e idade de cada equipamento médico da clínica.",
+        description: "Marca, modelo, número de série, local e idade de cada equipamento.",
       },
       {
         icon: Target,
@@ -67,13 +67,13 @@ const copy = {
       {
         icon: ShieldCheck,
         title: "Plano de gerenciamento",
-        description: "Minuta do plano, para revisão e assinatura do responsável da clínica.",
+        description: "Minuta do plano, para revisão e assinatura do responsável da instituição.",
       },
     ],
     pilotEyebrow: "Diagnóstico da documentação",
-    pilotTitle: "O que a clínica recebe",
+    pilotTitle: "O que vocês recebem",
     pilotIntro:
-      "O trabalho é feito por profissionais capacitados e certificados, a partir de fotos das etiquetas e dos laudos que a clínica já tem. Nenhum dado de paciente é usado.",
+      "O trabalho é feito por profissionais capacitados e certificados, a partir de fotos das etiquetas e dos laudos que já existem. Nenhum dado de paciente é usado.",
     pilotOutcomes: [
       {
         title: "Pasta organizada",
@@ -85,40 +85,40 @@ const copy = {
       },
       {
         title: "Alertas de segurança",
-        description: "Pesquisa de alertas e recolhimentos publicados por fabricantes e autoridades de saúde para os modelos da clínica.",
+        description: "Pesquisa de alertas e recolhimentos publicados por fabricantes e autoridades de saúde para os modelos do inventário.",
       },
     ],
     pilotCta: "Conhecer o diagnóstico",
     processTitle: "Como funciona",
     process: [
-      { number: "01", title: "Reunir", text: "A clínica envia fotos das etiquetas, laudos e notas que já existem." },
+      { number: "01", title: "Reunir", text: "Vocês enviam fotos das etiquetas, laudos e notas que já existem." },
       { number: "02", title: "Conferir", text: "Montamos o inventário e verificamos o que está em dia, vencido ou sem registro." },
       { number: "03", title: "Entregar", text: "Apresentamos o resultado em 30 minutos, com a minuta do plano e as prioridades." },
     ],
-    plansTitle: "Escolha pelo tamanho da clínica",
+    plansTitle: "Escolha pela quantidade de equipamentos",
     plansText: "Manutenção, calibração e laudos novos não estão incluídos. Quando faltar algum, indicamos quem pode executar. A decisão da inspeção é sempre da autoridade de saúde local.",
     chooseTitle: "Selecione um serviço",
     planHint: "O valor é informado na proposta, depois de confirmar a quantidade de equipamentos. Emitimos nota fiscal.",
     plans: {
       basic: {
-        name: "Até 15 equipamentos",
-        label: "Clínica pequena",
+        name: "Até 30 equipamentos",
+        label: "Diagnóstico",
         cta: "Pedir proposta",
-        description: "Diagnóstico da documentação para até 15 equipamentos. Prazo-alvo: 7 dias úteis.",
+        description: "Diagnóstico da documentação para até 30 equipamentos, de qualquer tipo. Prazo-alvo: 7 dias úteis.",
         included: ["Inventário e situação de cada equipamento", "Minuta do plano de gerenciamento", "Lista de prioridades para 90 dias"],
       },
       premium: {
-        name: "16 a 30 equipamentos",
-        label: "Clínica maior",
+        name: "Mais de 30 equipamentos",
+        label: "Diagnóstico ampliado",
         cta: "Pedir proposta",
-        description: "O mesmo diagnóstico para clínicas com 16 a 30 equipamentos. Prazo-alvo: 7 dias úteis.",
+        description: "O mesmo diagnóstico para parques maiores, por setor ou completo. O prazo é combinado na proposta.",
         included: ["Inventário e situação de cada equipamento", "Minuta do plano de gerenciamento", "Lista de prioridades para 90 dias"],
       },
       vip: {
         name: "Acompanhamento mensal",
         label: "Depois do diagnóstico",
         cta: "Conversar sobre o acompanhamento",
-        description: "Inventário, agenda e registros atualizados todo mês, para clínicas que já fizeram o diagnóstico.",
+        description: "Inventário, agenda e registros atualizados todo mês, para quem já fez o diagnóstico.",
         included: ["Agenda de preventivas e calibrações", "Registros atualizados", "Relatório mensal"],
       },
       consultoria: {
@@ -134,30 +134,30 @@ const copy = {
     languageLabel: "Select language",
     brandTagline: "Equipment records ready for health inspections",
     heroAlt: "Healthcare technology professional reviewing anonymized operational indicators",
-    badge: "For eye clinics",
+    badge: "For clinics, laboratories and hospitals",
     headline: "Equipment records ready for health inspections",
     subtitle:
-      "OPSPECTA builds the inventory, checks maintenance, calibration and reports, and drafts the management plan, following the rules that apply in your country. Within 7 business days the clinic has its records organized and a list of what is missing.",
-    cta: "Talk about my clinic",
+      "OPSPECTA builds the inventory, checks maintenance, calibration and reports, and drafts the management plan, following the rules that apply in your country. The service covers medical and laboratory equipment of any type, brand or model.",
+    cta: "Talk to OPSPECTA",
     secondaryCta: "Access platform",
     resourceCta: "Free work-order checklist (PT)",
     resourceHeading: "Check your records before measuring.",
     resourceDescription: "Eight practical questions to uncover service-record gaps before analytics. The resource is currently in Portuguese.",
     resourceLink: "Open free checklist (PT)",
     solutionsLink: "Explore solutions",
-    pilotReference: "Assessment for clinics",
+    pilotReference: "Records assessment",
     kpis: [
-      { label: "Medical devices", value: "Up to 30", icon: Server },
-      { label: "Contact person at the clinic", value: "1", icon: Stethoscope },
-      { label: "Target timeline", value: "7 business days", icon: Clock3 },
+      { label: "Medical and laboratory", value: "All types", icon: Server },
+      { label: "Contact person on your team", value: "1", icon: Stethoscope },
+      { label: "Target for up to 30 devices", value: "7 business days", icon: Clock3 },
     ],
     sectionEyebrow: "Based on each country's rules",
-    sectionTitle: "Know what the clinic has, what is overdue and what is missing.",
+    sectionTitle: "Know what you have, what is overdue and what is missing.",
     highlights: [
       {
         icon: Activity,
         title: "Full inventory",
-        description: "Brand, model, serial number, location and age of each medical device in the clinic.",
+        description: "Brand, model, serial number, location and age of each device.",
       },
       {
         icon: Target,
@@ -167,13 +167,13 @@ const copy = {
       {
         icon: ShieldCheck,
         title: "Management plan",
-        description: "Draft plan, for review and signature by the clinic's responsible professional.",
+        description: "Draft plan, for review and signature by your responsible professional.",
       },
     ],
     pilotEyebrow: "Records assessment",
-    pilotTitle: "What the clinic receives",
+    pilotTitle: "What you receive",
     pilotIntro:
-      "The work is done by trained and certified professionals, using photos of the device labels and the reports the clinic already has. No patient data is used.",
+      "The work is done by trained and certified professionals, using photos of the device labels and the reports you already have. No patient data is used.",
     pilotOutcomes: [
       {
         title: "Organized folder",
@@ -185,40 +185,40 @@ const copy = {
       },
       {
         title: "Safety alerts",
-        description: "A search of alerts and recalls published by manufacturers and health authorities for the clinic's models.",
+        description: "A search of alerts and recalls published by manufacturers and health authorities for the models in the inventory.",
       },
     ],
     pilotCta: "Explore the assessment",
     processTitle: "How it works",
     process: [
-      { number: "01", title: "Collect", text: "The clinic sends photos of labels, reports and invoices it already has." },
+      { number: "01", title: "Collect", text: "You send photos of labels, reports and invoices you already have." },
       { number: "02", title: "Check", text: "We build the inventory and check what is up to date, overdue or without records." },
       { number: "03", title: "Deliver", text: "We present the result in 30 minutes, with the draft plan and priorities." },
     ],
-    plansTitle: "Choose by clinic size",
+    plansTitle: "Choose by number of devices",
     plansText: "Maintenance, calibration and new reports are not included. When one is missing, we indicate who can perform it. Inspection decisions always rest with the local health authority.",
     chooseTitle: "Select a service",
     planHint: "The price is stated in the proposal once the number of devices is confirmed. We issue an invoice.",
     plans: {
       basic: {
-        name: "Up to 15 devices",
-        label: "Small clinic",
+        name: "Up to 30 devices",
+        label: "Assessment",
         cta: "Request a proposal",
-        description: "Records assessment for up to 15 devices. Target: 7 business days.",
+        description: "Records assessment for up to 30 devices of any type. Target: 7 business days.",
         included: ["Inventory and status of each device", "Draft management plan", "90-day priority list"],
       },
       premium: {
-        name: "16 to 30 devices",
-        label: "Larger clinic",
+        name: "More than 30 devices",
+        label: "Extended assessment",
         cta: "Request a proposal",
-        description: "The same assessment for clinics with 16 to 30 devices. Target: 7 business days.",
+        description: "The same assessment for larger fleets, by department or in full. The timeline is agreed in the proposal.",
         included: ["Inventory and status of each device", "Draft management plan", "90-day priority list"],
       },
       vip: {
         name: "Monthly follow-up",
         label: "After the assessment",
         cta: "Discuss the follow-up",
-        description: "Inventory, schedule and records updated every month, for clinics that completed the assessment.",
+        description: "Inventory, schedule and records updated every month, for customers who completed the assessment.",
         included: ["Maintenance and calibration schedule", "Updated records", "Monthly report"],
       },
       consultoria: {
@@ -325,7 +325,7 @@ export default function LandingPage() {
               <p data-motion className="mt-6 max-w-xl text-base leading-7 text-[#b8cbd3] sm:text-lg sm:leading-8">{t.subtitle}</p>
               <div data-motion className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  href={`https://wa.me/5547996789861?text=${encodeURIComponent(locale === "pt" ? "Olá! Quero conversar sobre a documentação dos equipamentos da minha clínica." : "Hello! I would like to discuss my clinic's equipment records.")}`}
+                  href={`https://wa.me/5547996789861?text=${encodeURIComponent(locale === "pt" ? "Olá! Quero conversar sobre a documentação dos meus equipamentos." : "Hello! I would like to discuss my equipment records.")}`}
                   className="motion-arrow motion-lift inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#8ce7dc] px-6 font-bold text-[#07172c] transition hover:bg-[#b2fff3]"
                 >
                   <MessageCircle size={19} aria-hidden="true" />

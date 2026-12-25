@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: `${APP_NAME} | Documentação dos equipamentos pronta para inspeções`,
   description:
-    "Inventário, situação dos laudos e minuta do plano de gerenciamento para clínicas de oftalmologia, em até 7 dias úteis.",
+    "Inventário, situação dos laudos e minuta do plano de gerenciamento para equipamentos médicos e de laboratório de qualquer tipo, marca ou modelo.",
   applicationName: APP_NAME,
   alternates: { canonical: "/" },
   openGraph: {
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     siteName: APP_NAME,
     url: "/",
     title: `${APP_NAME} | Documentação dos equipamentos pronta para inspeções`,
-    description: "A clínica recebe o inventário, o que está vencido ou sem laudo e a lista do que falta resolver.",
+    description: "Vocês recebem o inventário, o que está vencido ou sem laudo e a lista do que falta resolver.",
     images: [{ url: "/brand/opspecta-hero.png", width: 1672, height: 941, alt: `${APP_NAME} - Documentação dos equipamentos pronta para inspeções` }],
   },
   robots: { index: true, follow: true },
