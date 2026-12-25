@@ -50,7 +50,7 @@ OPSPECTA is the working display name under validation. FPConnect remains the
 historical project and technical compatibility identifier; no trademark
 registration or legal clearance is claimed.
 
-> **Web preview:** local demonstration data is available only when `NEXT_PUBLIC_PREVIEW_MODE=true`. Keep it disabled in production. API-backed workflows require authentication tokens from `/auth/login`.
+> **Web data:** every screen shows only records returned by the API; there is no built-in sample data. API-backed workflows require authentication tokens from `/auth/login`.
 
 ## Quick Start
 

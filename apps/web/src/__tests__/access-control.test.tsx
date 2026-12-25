@@ -20,6 +20,7 @@ jest.mock("@/services/api", () => ({
   },
   api: {
     getUsers: jest.fn(),
+    getOrganizations: jest.fn(),
     createManagedUser: jest.fn(),
     updateManagedUser: jest.fn(),
   },
@@ -41,6 +42,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockedUseAuth.mockReturnValue({ user: master } as ReturnType<typeof useAuth>);
   mockedApi.getUsers.mockResolvedValue([master]);
+  mockedApi.getOrganizations.mockResolvedValue([{ id: 7, name: "Clínica A", is_demo: false }]);
 });
 
 test("loads real users and creates a subordinate account", async () => {
@@ -59,6 +61,7 @@ test("loads real users and creates a subordinate account", async () => {
   fireEvent.change(screen.getByLabelText("Nome completo"), { target: { value: "Clinical Manager" } });
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "manager@example.com" } });
   fireEvent.change(screen.getByLabelText("Perfil"), { target: { value: "manager" } });
+  fireEvent.change(screen.getByLabelText("Cliente"), { target: { value: "7" } });
   fireEvent.change(screen.getByLabelText(/^Senha temporária/), { target: { value: "ManagerSecure123!" } });
   fireEvent.click(screen.getByRole("button", { name: "Criar usuário" }));
 
@@ -68,6 +71,7 @@ test("loads real users and creates a subordinate account", async () => {
     full_name: "Clinical Manager",
     phone_number: undefined,
     role: "manager",
+    organization_id: 7,
   }));
   expect(await screen.findByText("manager@example.com")).toBeInTheDocument();
 });

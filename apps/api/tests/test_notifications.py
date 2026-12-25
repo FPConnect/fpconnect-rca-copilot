@@ -73,8 +73,8 @@ def test_send_sms_notification_returns_preview_without_claiming_delivery():
 
 
 def test_send_sms_notification_fails_when_provider_is_not_configured(monkeypatch):
-    monkeypatch.setattr(settings, "app_env", "production")
     headers = auth_headers()
+    monkeypatch.setattr(settings, "app_env", "production")
 
     response = client.post(
         "/notifications/sms",

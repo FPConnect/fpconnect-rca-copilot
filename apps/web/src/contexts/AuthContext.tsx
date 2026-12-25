@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api, UserProfile } from "@/services/api";
+import { api, RegisterPayload, UserProfile } from "@/services/api";
+import { endSession, getAccessToken, keepSessionAlive, renewAccess, startSession } from "@/services/session";
 
 type AuthContextValue = {
   token: string | null;
@@ -10,26 +11,11 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (data: {
-    email: string;
-    password: string;
-    full_name?: string;
-    phone_number?: string;
-    verification_code?: string;
-  }) => Promise<void>;
+  register: (data: RegisterPayload) => Promise<void>;
   logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
-async function establishServerSession(token: string | null) {
-  const response = await fetch("/api/session", {
-    method: "POST",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    cache: "no-store",
-  });
-  return response.ok;
-}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -39,61 +25,58 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     api.clearLegacyPreviewCredentials();
-    const stored = sessionStorage.getItem("auth_token");
-    establishServerSession(stored)
-      .then(async (valid) => {
-        if (!valid || !stored) {
-          sessionStorage.removeItem("auth_token");
-          return;
-        }
+    let active = true;
+    const clear = () => {
+      if (!active) return;
+      setToken(null);
+      setUser(null);
+    };
+    const stop = keepSessionAlive(clear);
+    // The cookie outlives reloads and is shared by every tab until the browser closes.
+    renewAccess()
+      .then(async (state) => {
+        if (state === "ended" || !getAccessToken()) return;
         const profile = await api.getMe();
-        setToken(stored);
+        if (!active) return;
+        setToken(getAccessToken());
         setUser(profile);
       })
-      .catch(() => {
-        sessionStorage.removeItem("auth_token");
-        setUser(null);
-      })
-      .finally(() => setIsLoading(false));
+      .catch(clear)
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+      stop();
+    };
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
     const result = await api.login({ email, password });
-    if (!(await establishServerSession(result.access_token))) {
+    if (!(await startSession(result.access_token, result.refresh_token))) {
       throw new Error("Não foi possível validar a sessão no servidor.");
     }
-    sessionStorage.setItem("auth_token", result.access_token);
     try {
       const profile = await api.getMe();
       setToken(result.access_token);
       setUser(profile);
     } catch (error) {
-      sessionStorage.removeItem("auth_token");
-      await establishServerSession(null).catch(() => undefined);
+      await endSession();
       throw error;
     }
     router.push("/dashboard");
     router.refresh();
   }, [router]);
 
-  const register = useCallback(async (data: {
-    email: string;
-    password: string;
-    full_name?: string;
-    phone_number?: string;
-    verification_code?: string;
-  }) => {
+  const register = useCallback(async (data: RegisterPayload) => {
     await api.register(data);
     await login(data.email, data.password);
   }, [login]);
 
   const logout = useCallback(() => {
-    sessionStorage.removeItem("auth_token");
     setToken(null);
     setUser(null);
-    void establishServerSession(null).catch(() => {
-      // The server independently revalidates the short-lived cookie on every request.
-    });
+    void endSession();
   }, []);
 
   const value = useMemo(

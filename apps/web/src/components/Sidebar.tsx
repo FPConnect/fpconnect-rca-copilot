@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Monitor,
-  HeartPulse,
   Bell,
   BarChart2,
   Wrench,
@@ -26,7 +25,6 @@ import BrandLogo from "@/components/BrandLogo";
 const navItems = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/machines", label: "Máquinas", icon: Monitor },
-  { href: "/health-checks", label: "Health Checks", icon: HeartPulse },
   { href: "/alerts", label: "Alertas", icon: Bell },
   { href: "/tickets", label: "Tickets", icon: Ticket },
   { href: "/service-orders", label: "Análise de OS", icon: FileSpreadsheet },

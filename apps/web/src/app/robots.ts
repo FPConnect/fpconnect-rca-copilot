@@ -26,7 +26,6 @@ export default function robots(): MetadataRoute.Robots {
           "/access-control",
           "/alerts",
           "/contracts",
-          "/health-checks",
           "/history",
           "/maintenance",
           "/metrics",

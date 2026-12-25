@@ -1,5 +1,6 @@
+import { getAccessToken, getChosenClient, renewAccess } from "@/services/session";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-const PREVIEW_MODE = process.env.NEXT_PUBLIC_PREVIEW_MODE === "true";
 
 export class ApiError extends Error {
   constructor(
@@ -11,9 +12,22 @@ export class ApiError extends Error {
   }
 }
 
-function getAuthToken() {
-  if (typeof window === "undefined") return null;
-  return sessionStorage.getItem("auth_token");
+// Sends the access token and, if it has expired, renews the session and tries once more.
+async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
+  const client = getChosenClient();
+  const send = (token: string | null) =>
+    fetch(`${API_URL}${path}`, {
+      ...options,
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(token && client ? { "X-Organization-Id": client } : {}),
+        ...(options.headers as Record<string, string> | undefined),
+      },
+    });
+  const token = getAccessToken();
+  const response = await send(token);
+  if (response.status !== 401 || !token) return response;
+  return (await renewAccess()) === "active" ? send(getAccessToken()) : response;
 }
 
 function getLanguagePreference(): "pt-BR" | "en-US" {
@@ -27,32 +41,24 @@ function getLanguagePreference(): "pt-BR" | "en-US" {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const token = getAuthToken();
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await apiFetch(path, {
+    ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options?.headers,
+      ...(options?.headers as Record<string, string> | undefined),
     },
-    ...options,
   });
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
     throw new ApiError(res.status, text);
   }
-  return res.json() as Promise<T>;
+  return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
 async function requestFile(
   path: string,
 ): Promise<{ blob: Blob; filename: string }> {
-  const token = getAuthToken();
-  const res = await fetch(`${API_URL}${path}`, {
-    headers: {
-      Accept: "application/pdf",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  });
+  const res = await apiFetch(path, { headers: { Accept: "application/pdf" } });
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
     throw new ApiError(res.status, text);
@@ -69,17 +75,12 @@ async function sendSpreadsheet(
   file: File,
   windowDays: number,
 ): Promise<Response> {
-  const token = getAuthToken();
   const body = new FormData();
   body.append("file", file);
   // No Content-Type here: the browser adds it with the multipart boundary.
-  const res = await fetch(
-    `${API_URL}/service-orders/${action}?window_days=${windowDays}`,
-    {
-      method: "POST",
-      body,
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    },
+  const res = await apiFetch(
+    `/service-orders/${action}?window_days=${windowDays}`,
+    { method: "POST", body },
   );
   if (!res.ok) {
     const data = await res.json().catch(() => null);
@@ -129,6 +130,8 @@ export interface Machine {
   location: string;
   status: "online" | "offline" | "warning";
   type: string;
+  model?: string | null;
+  criticality?: string;
   last_check: string;
 }
 
@@ -137,11 +140,15 @@ export interface Ticket {
   title: string;
   status: string;
   priority: string;
+  device_id?: string | null;
+  created_at?: string | null;
 }
 
 export interface CreateTicketPayload {
   title: string;
   priority: string;
+  description?: string;
+  device_id?: string;
 }
 
 export interface HealthStatus {
@@ -165,12 +172,11 @@ export interface RegisterPayload {
   password: string;
   full_name?: string;
   phone_number?: string;
-  verification_code?: string;
+  verification_code: string;
 }
 
 export interface VerificationCodePayload {
   email: string;
-  phone_number: string;
 }
 
 export interface VerificationCodeResponse {
@@ -188,6 +194,9 @@ export interface UserProfile {
   phone_number?: string | null;
   role: string;
   access_level?: number;
+  organization_id?: number | null;
+  organization_name?: string | null;
+  organization_is_demo?: boolean;
   is_active?: boolean;
   created_at?: string | null;
 }
@@ -206,10 +215,12 @@ export interface CreateManagedUserPayload {
   full_name?: string;
   phone_number?: string;
   role: Exclude<ManagedRole, "master">;
+  organization_id?: number;
 }
 
 export interface UpdateManagedUserPayload {
   role?: Exclude<ManagedRole, "master">;
+  organization_id?: number;
   is_active?: boolean;
 }
 
@@ -281,79 +292,7 @@ export interface SmsResponse {
   delivered: boolean;
 }
 
-const TICKETS_STORAGE_KEY = "fpconnect_preview_tickets";
 const LEGACY_PREVIEW_USERS_KEY = "fpconnect_preview_users";
-
-const FALLBACK_MACHINES: Machine[] = [
-  {
-    id: 1,
-    code: "MRI-01",
-    name: "MRI Scanner",
-    location: "Radiologia",
-    status: "online",
-    type: "imaging",
-    last_check: "2026-04-15T08:30:00-03:00",
-  },
-  {
-    id: 2,
-    code: "ECG-02",
-    name: "ECG Monitor",
-    location: "UTI",
-    status: "warning",
-    type: "monitoring",
-    last_check: "2026-04-15T08:26:00-03:00",
-  },
-  {
-    id: 3,
-    code: "VENT-03",
-    name: "Ventilator",
-    location: "UTI 2",
-    status: "online",
-    type: "life-support",
-    last_check: "2026-04-15T08:31:00-03:00",
-  },
-  {
-    id: 4,
-    code: "DEF-04",
-    name: "Defibrillator",
-    location: "Emergência",
-    status: "offline",
-    type: "life-support",
-    last_check: "2026-04-15T07:45:00-03:00",
-  },
-];
-
-
-const FALLBACK_PLAYBOOKS: Playbook[] = [
-  { id: 1, title: "Troca e validação de sensor SpO2", equipment: "Monitor Multiparamétrico", steps: "1. Isolar leito.\n2. Trocar cabo/sensor.\n3. Validar curva e alarmes.\n4. Registrar evento.", files: null },
-  { id: 2, title: "Diagnóstico de circuito ventilatório obstruído", equipment: "Ventilador Pulmonar", steps: "1. Verificar circuito.\n2. Inspecionar filtro HME.\n3. Rodar autoteste.\n4. Liberar com checklist.", files: null },
-];
-
-const FALLBACK_CONTRACTS: SLAContract[] = [
-  { id: 1, equipment: "Ventilador Pulmonar", vendor: "MedTech Care", response_time_hours: 4, sla_compliance: 97.5, days_to_expire: 20, alert: "Vencimento próximo" },
-  { id: 2, equipment: "Ressonância Magnética 1.5T", vendor: "Imagem Prime", response_time_hours: 8, sla_compliance: 94, days_to_expire: 75, alert: null },
-];
-
-const FALLBACK_TICKETS: Ticket[] = [
-  { id: 101, title: "Ventilador UTI com alarmes intermitentes", status: "open", priority: "critical" },
-  { id: 102, title: "Monitor ECG com latência alta", status: "in_progress", priority: "high" },
-  { id: 103, title: "Calibração preventiva do MRI Scanner", status: "resolved", priority: "medium" },
-];
-
-function readPreviewTickets(): Ticket[] {
-  if (typeof window === "undefined") return FALLBACK_TICKETS;
-  try {
-    const raw = localStorage.getItem(TICKETS_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Ticket[]) : FALLBACK_TICKETS;
-  } catch {
-    return FALLBACK_TICKETS;
-  }
-}
-
-function writePreviewTickets(tickets: Ticket[]) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(TICKETS_STORAGE_KEY, JSON.stringify(tickets));
-}
 
 function clearLegacyPreviewCredentials() {
   if (typeof window === "undefined") return;
@@ -372,13 +311,12 @@ async function login(data: LoginPayload): Promise<LoginResponse> {
 async function sendVerificationCode(data: VerificationCodePayload): Promise<VerificationCodeResponse> {
   return request<VerificationCodeResponse>("/auth/verification-code", {
     method: "POST",
-    body: JSON.stringify(data),
+    body: JSON.stringify({ ...data, language: getLanguagePreference() }),
   });
 }
 
 async function register(data: RegisterPayload): Promise<UserProfile> {
-  const path = data.verification_code ? "/auth/register/verify" : "/auth/register";
-  return request<UserProfile>(path, {
+  return request<UserProfile>("/auth/register/verify", {
     method: "POST",
     body: JSON.stringify(data),
   });
@@ -427,71 +365,24 @@ async function sendSmsNotification(message: string): Promise<SmsResponse> {
   });
 }
 
-async function withFallback<T>(requestFn: () => Promise<T>, fallbackFn: () => T): Promise<T> {
-  try {
-    return await requestFn();
-  } catch (error) {
-    if (!PREVIEW_MODE) throw error;
-    return fallbackFn();
-  }
-}
-
-async function createPlaybook(data: CreatePlaybookPayload): Promise<Playbook> {
-  return withFallback(
-    () => request<Playbook>("/playbooks/", { method: "POST", body: JSON.stringify(data) }),
-    () => ({ id: Date.now(), ...data }),
-  );
-}
-
 async function analyzeIncident(ticketId: number, context?: string): Promise<AnalyzeResponse> {
-  return withFallback(
-    () =>
-      request<AnalyzeResponse>("/analyze", {
-        method: "POST",
-        body: JSON.stringify({
-          ticket_id: ticketId,
-          context: context?.trim() || null,
-          language: getLanguagePreference(),
-        }),
-      }),
-    () => ({
+  return request<AnalyzeResponse>("/analyze", {
+    method: "POST",
+    body: JSON.stringify({
       ticket_id: ticketId,
-      root_cause: "Hipótese ilustrativa sem confirmação",
-      explanation: "Modo de demonstração com dados fictícios; não há diagnóstico, evidência real nem probabilidade validada. Nenhuma causa raiz foi confirmada.",
-      recommendation: "Encaminhar os registros à equipe técnica responsável e seguir os procedimentos autorizados pelo fabricante.",
-      review_required: true,
-      review_status: "pending",
-      analysis_kind: "technical_hypothesis",
-      confidence_is_probability: false,
+      context: context?.trim() || null,
+      language: getLanguagePreference(),
     }),
-  );
+  });
 }
 
 async function confirmIncidentAnalysis(
   ticketId: number,
   data: ConfirmIncidentAnalysisPayload,
 ): Promise<ConfirmIncidentAnalysisResponse> {
-  // Human confirmation never uses preview fallback: only server approval counts.
   return request<ConfirmIncidentAnalysisResponse>(
     `/analyze/${encodeURIComponent(ticketId)}/confirm`,
     { method: "POST", body: JSON.stringify(data) },
-  );
-}
-
-async function createTicket(data: CreateTicketPayload): Promise<Ticket> {
-  return withFallback(
-    () => request<Ticket>("/tickets", { method: "POST", body: JSON.stringify(data) }),
-    () => {
-      const tickets = readPreviewTickets();
-      const ticket: Ticket = {
-        id: Date.now(),
-        title: data.title,
-        priority: data.priority,
-        status: "open",
-      };
-      writePreviewTickets([ticket, ...tickets]);
-      return ticket;
-    },
   );
 }
 
@@ -499,16 +390,12 @@ async function getEquipmentReport(
   equipmentCode: string,
   periodDays = 90,
 ): Promise<{ blob: Blob; filename: string }> {
-  const params = new URLSearchParams({
-    period_days: String(periodDays),
-    demonstration: "true",
-  });
+  const params = new URLSearchParams({ period_days: String(periodDays) });
   return requestFile(
     `/enterprise/reports/equipment/${encodeURIComponent(equipmentCode)}?${params}`,
   );
 }
 
-// Never falls back to preview data: the result must come from the user's own file.
 async function analyzeServiceOrders(file: File, windowDays: number): Promise<ServiceOrderAnalysis> {
   return (await sendSpreadsheet("analyze", file, windowDays)).json();
 }
@@ -517,8 +404,10 @@ async function getServiceOrderReport(file: File, windowDays: number): Promise<Bl
   return (await sendSpreadsheet("report", file, windowDays)).blob();
 }
 
+const send = <T>(method: "POST" | "PATCH" | "DELETE", path: string, data?: object) =>
+  request<T>(path, { method, ...(data ? { body: JSON.stringify(data) } : {}) });
+
 export const api = {
-  health: () => withFallback(() => request<HealthStatus>("/health"), () => ({ status: "ok", version: "preview" })),
   login,
   register,
   sendVerificationCode,
@@ -532,13 +421,119 @@ export const api = {
   sendSmsNotification,
   analyzeIncident,
   confirmIncidentAnalysis,
-  getPlaybooks: () => withFallback(() => request<Playbook[]>("/playbooks/"), () => FALLBACK_PLAYBOOKS),
-  createPlaybook,
-  getContracts: () => withFallback(() => request<SLAContract[]>("/contracts/"), () => FALLBACK_CONTRACTS),
-  getMachines: () => withFallback(() => request<Machine[]>("/machines"), () => FALLBACK_MACHINES),
+  getPlaybooks: () => request<Playbook[]>("/playbooks/"),
+  createPlaybook: (data: CreatePlaybookPayload) => send<Playbook>("POST", "/playbooks/", data),
+  getContracts: () => request<SLAContract[]>("/contracts/"),
+  createContract: (data: CreateContractPayload) => send<SLAContract>("POST", "/contracts/", data),
+  deleteContract: (id: number) => send<void>("DELETE", `/contracts/${id}`),
+  getMachines: () => request<Machine[]>("/machines/"),
+  createMachine: (data: MachinePayload) => send<Machine>("POST", "/machines/", data),
+  updateMachine: (id: number, data: Partial<Omit<MachinePayload, "code">>) =>
+    send<Machine>("PATCH", `/machines/${id}`, data),
+  deleteMachine: (id: number) => send<void>("DELETE", `/machines/${id}`),
   getEquipmentReport,
   analyzeServiceOrders,
   getServiceOrderReport,
-  getTickets: () => withFallback(() => request<Ticket[]>("/tickets"), readPreviewTickets),
-  createTicket,
+  getTickets: () => request<Ticket[]>("/tickets/"),
+  createTicket: (data: CreateTicketPayload) => send<Ticket>("POST", "/tickets/", data),
+  updateTicketStatus: (id: number, status: TicketStatus) =>
+    send<Ticket>("PATCH", `/tickets/${id}`, { status }),
+  getMaintenance: () => request<Maintenance[]>("/maintenance"),
+  scheduleMaintenance: (data: MaintenancePayload) => send<Maintenance>("POST", "/maintenance", data),
+  updateMaintenanceStatus: (id: number, status: MaintenanceStatus) =>
+    send<Maintenance>("PATCH", `/maintenance/${id}`, { status }),
+  getOverview: (days = 30) => request<Overview>(`/overview?days=${days}`),
+  getAlerts: () => request<Alert[]>("/overview/alerts"),
+  getHistory: (params: { kind?: string; search?: string; skip: number; limit: number }) => {
+    const query = new URLSearchParams({ skip: String(params.skip), limit: String(params.limit) });
+    if (params.kind) query.set("kind", params.kind);
+    if (params.search) query.set("search", params.search);
+    return request<HistoryPage>(`/overview/history?${query}`);
+  },
+  getOrganizations: () => request<Organization[]>("/organizations"),
+  createOrganization: (name: string) => send<Organization>("POST", "/organizations", { name }),
 };
+
+export interface Organization {
+  id: number;
+  name: string;
+  is_demo: boolean;
+}
+
+export interface MachinePayload {
+  code: string;
+  name: string;
+  location: string;
+  type: string;
+  model?: string | null;
+  criticality: string;
+  status: string;
+}
+
+export interface CreateContractPayload {
+  equipment: string;
+  vendor: string;
+  response_time_hours: number;
+  sla_compliance: number;
+  expires_at: string | null;
+}
+
+export type TicketStatus = "open" | "in_progress" | "resolved" | "closed";
+export type MaintenanceStatus = "scheduled" | "in_progress" | "completed" | "cancelled";
+
+export interface MaintenancePayload {
+  machine_id: number;
+  kind: string;
+  scheduled_for: string;
+  technician: string | null;
+}
+
+export interface Maintenance {
+  id: number;
+  machine_id: number;
+  machine_code: string;
+  machine_name: string;
+  kind: string;
+  scheduled_for: string;
+  technician: string | null;
+  status: MaintenanceStatus;
+  completed_on: string | null;
+}
+
+export interface Overview {
+  days: number;
+  own_tickets_only: boolean;
+  open: number;
+  in_progress: number;
+  critical_open: number;
+  opened_in_period: number;
+  resolved_in_period: number;
+  resolved_today: number;
+  average_resolution_hours: number | null;
+  devices: number;
+  devices_attention: number;
+  maintenance_overdue: number;
+  maintenance_next_30_days: number;
+  tickets_by_device: { code: string; name: string; tickets: number; open: number }[];
+}
+
+export interface Alert {
+  severity: "critical" | "high" | "medium" | "low";
+  kind: "ticket" | "device" | "maintenance" | "contract";
+  reason: string;
+  subject: string;
+  on: string | null;
+}
+
+export interface HistoryPage {
+  total: number;
+  items: {
+    id: number;
+    kind: string;
+    action: string;
+    resource: string;
+    detail: string | null;
+    user: string | null;
+    created_at: string;
+  }[];
+}

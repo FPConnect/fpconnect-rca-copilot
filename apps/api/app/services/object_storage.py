@@ -61,3 +61,8 @@ def create_presigned_get_url(object_key: str) -> str:
         Params={"Bucket": settings.s3_bucket_name, "Key": object_key},
         ExpiresIn=settings.s3_presigned_url_expire_seconds,
     )
+
+
+def delete_file_object(object_key: str) -> None:
+    """Remove an attachment from object storage."""
+    get_s3_client().delete_object(Bucket=settings.s3_bucket_name, Key=object_key)

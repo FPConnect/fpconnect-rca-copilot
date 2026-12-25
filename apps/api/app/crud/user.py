@@ -27,9 +27,12 @@ def get_user_by_id(db: Session, user_id: int) -> Optional[User]:
     return db.query(User).filter(User.id == user_id).first()
 
 
-def list_users(db: Session) -> list[User]:
-    """Return accounts in a stable order for access administration."""
-    return db.query(User).order_by(User.created_at.desc(), User.id.desc()).all()
+def list_users(db: Session, organization_id: Optional[int] = None) -> list[User]:
+    """Return accounts for access administration, optionally of a single client."""
+    query = db.query(User)
+    if organization_id is not None:
+        query = query.filter(User.organization_id == organization_id)
+    return query.order_by(User.created_at.desc(), User.id.desc()).all()
 
 
 def create_user(db: Session, user_data: UserCreate) -> User:
@@ -48,8 +51,10 @@ def create_user(db: Session, user_data: UserCreate) -> User:
     return db_user
 
 
-def create_managed_user(db: Session, user_data: ManagedUserCreate) -> User:
-    """Create an account with a server-derived access level."""
+def create_managed_user(
+    db: Session, user_data: ManagedUserCreate, organization_id: int
+) -> User:
+    """Create an account with a server-derived access level and client."""
     db_user = User(
         email=str(user_data.email).strip().lower(),
         hashed_password=hash_password(user_data.password),
@@ -58,10 +63,10 @@ def create_managed_user(db: Session, user_data: ManagedUserCreate) -> User:
         role=user_data.role,
         access_level=ROLE_ACCESS_LEVELS[user_data.role],
         is_active=True,
+        organization_id=organization_id,
     )
     db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
+    db.flush()
     return db_user
 
 
@@ -75,11 +80,16 @@ def update_managed_user(db: Session, user: User, user_data: ManagedUserUpdate) -
     if user_data.is_active is not None and user_data.is_active != user.is_active:
         user.is_active = user_data.is_active
         changed = True
+    if (
+        user_data.organization_id is not None
+        and user_data.organization_id != user.organization_id
+    ):
+        user.organization_id = user_data.organization_id
+        changed = True
     if changed:
         user.token_version += 1
     db.add(user)
-    db.commit()
-    db.refresh(user)
+    db.flush()
     return user
 
 

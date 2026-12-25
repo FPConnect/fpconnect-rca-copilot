@@ -15,7 +15,10 @@ from app.api.routes import (
     contracts,
     enterprise,
     machines,
+    maintenance as maintenance_routes,
     notifications,
+    organizations,
+    overview,
     playbooks,
     service_orders,
     tickets,
@@ -26,7 +29,15 @@ from app.core.base import Base
 from app.core.database import SessionLocal, engine
 from app.core.security import limiter
 from app.core.test_accounts import reset_test_accounts
-from app.models import machine, playbook, ticket, user  # noqa: F401
+from app.models import (  # noqa: F401
+    email_verification,
+    machine,
+    maintenance,
+    organization,
+    playbook,
+    ticket,
+    user,
+)
 
 structlog.configure(
     processors=[
@@ -94,7 +105,7 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Organization-Id"],
 )
 
 # Routers
@@ -112,6 +123,13 @@ app.include_router(
     service_orders.router, prefix="/service-orders", tags=["service-orders"]
 )
 app.include_router(users.router, prefix="/users", tags=["users"])
+app.include_router(
+    organizations.router, prefix="/organizations", tags=["organizations"]
+)
+app.include_router(
+    maintenance_routes.router, prefix="/maintenance", tags=["maintenance"]
+)
+app.include_router(overview.router, prefix="/overview", tags=["overview"])
 
 
 @app.get("/health")

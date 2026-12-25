@@ -20,7 +20,7 @@ export default function Modal({ open, title, onClose, children }: ModalProps) {
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="modal-panel relative my-auto w-full max-w-md rounded-xl bg-white shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label={title} className="modal-panel relative my-auto w-full max-w-md rounded-xl bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-gray-200 px-4 py-4 sm:px-6">
           <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
           <button

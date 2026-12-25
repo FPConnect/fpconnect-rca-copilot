@@ -4,7 +4,10 @@ Base URL: `http://localhost:8000`
 
 ## Authentication
 
-### Register
+### Register (development only)
+
+Outside development this endpoint returns `403`; use the e-mail code flow below.
+
 ```
 POST /auth/register
 Content-Type: application/json
@@ -28,29 +31,29 @@ Response 201:
 ```
 
 
-### Send registration verification code
+### Send registration code by e-mail
 ```
 POST /auth/verification-code
 Content-Type: application/json
 
 {
   "email": "user@example.com",
-  "phone_number": "+55 47 99678-9861"
+  "language": "pt-BR"
 }
 
-Response 200 (development only):
+Response 200:
 {
-  "status": "generated",
-  "to": "***9861",
-  "provider": "development-mock",
+  "status": "sent",
+  "to": "u***@example.com",
+  "provider": "smtp",
   "expires_in_seconds": 600,
-  "verification_code": "123456"
+  "verification_code": null
 }
 ```
 
-The development mock generates and returns a random verification code locally; it does not send an SMS. In deployments without an SMS provider, this endpoint returns `503 Service Unavailable` and does not issue a code.
+The six-digit code is valid for 10 minutes, works once and is blocked after five wrong attempts. The database keeps only keyed hashes. In development without SMTP settings the code is returned in the response (`"status": "generated"`). In any other deployment without SMTP settings the endpoint returns `503 Service Unavailable`.
 
-### Register with verification code
+### Register with the code
 ```
 POST /auth/register/verify
 Content-Type: application/json
@@ -59,7 +62,6 @@ Content-Type: application/json
   "email": "user@example.com",
   "password": "StrongPass123!",
   "full_name": "John Doe",
-  "phone_number": "+55 47 99678-9861",
   "verification_code": "123456"
 }
 
@@ -83,6 +85,26 @@ Response 200:
   "token_type": "bearer"
 }
 ```
+
+## Clients
+
+Every record belongs to one client, and each account sees only its own client's
+records. An account without a client gets `403 Account is not linked to a client`.
+The master account picks the client with the `X-Organization-Id` header; any other
+account that sends another client's number gets `403`.
+
+| Endpoint | Minimum level | Purpose |
+| --- | --- | --- |
+| `GET /organizations`, `POST /organizations` | master | List and register clients |
+| `GET /machines/` | visitor | Equipment of the client |
+| `POST /machines/`, `PATCH /machines/{id}`, `DELETE /machines/{id}` | manager | Manage equipment; `409` when it has history |
+| `GET /maintenance` | visitor | Maintenance schedule |
+| `POST /maintenance`, `PATCH /maintenance/{id}` | user | Schedule and change status |
+| `GET /overview?days=30` | visitor | Figures calculated from the records |
+| `GET /overview/alerts` | visitor | What needs attention now |
+| `GET /overview/history` | visitor | Audit trail, with `kind`, `search`, `skip`, `limit` |
+
+---
 
 ## Tickets
 

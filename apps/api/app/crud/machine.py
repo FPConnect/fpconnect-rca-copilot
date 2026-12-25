@@ -1,76 +1,70 @@
-"""CRUD operations for machines."""
+"""CRUD operations for a client's devices."""
 
+from datetime import datetime, timezone
+
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.machine import Machine
+from app.models.maintenance import MaintenanceEvent
+from app.models.ticket import Ticket
+from app.schemas.machine import MachineCreate, MachineUpdate
 
 
-SEED_MACHINES = [
-    {
-        "code": "MRI-01",
-        "name": "Ressonância Magnética 1.5T",
-        "model": "Magnetom Aera",
-        "location": "Radiologia",
-        "type": "imaging",
-        "status": "online",
-        "criticality": "Alta",
-        "last_failure": "Quench falso positivo no sistema de refrigeração",
-        "recurrent_failures": 2,
-    },
-    {
-        "code": "ECG-02",
-        "name": "Monitor Multiparamétrico",
-        "model": "IntelliVue MX450",
-        "location": "UTI Adulto",
-        "type": "monitoring",
-        "status": "warning",
-        "criticality": "Alta",
-        "last_failure": "Perda intermitente de SpO2",
-        "recurrent_failures": 4,
-    },
-    {
-        "code": "VENT-03",
-        "name": "Ventilador Pulmonar",
-        "model": "Servo-u",
-        "location": "UTI 2",
-        "type": "life-support",
-        "status": "online",
-        "criticality": "Alta",
-        "last_failure": "Alarme de pressão alta",
-        "recurrent_failures": 1,
-    },
-    {
-        "code": "DEF-04",
-        "name": "Desfibrilador",
-        "model": "HeartStart XL+",
-        "location": "Pronto Atendimento",
-        "type": "life-support",
-        "status": "offline",
-        "criticality": "Alta",
-        "last_failure": "Falha no autoteste de bateria",
-        "recurrent_failures": 3,
-    },
-    {
-        "code": "INF-05",
-        "name": "Bomba de Infusão",
-        "model": "Volumat Agilia",
-        "location": "Centro Cirúrgico",
-        "type": "infusion",
-        "status": "online",
-        "criticality": "Média",
-        "last_failure": "Oclusão recorrente em equipo",
-        "recurrent_failures": 1,
-    },
-]
+def get_machines(db: Session, organization_id: int) -> list[Machine]:
+    return (
+        db.query(Machine)
+        .filter(Machine.organization_id == organization_id)
+        .order_by(Machine.code.asc())
+        .all()
+    )
 
 
-def ensure_seed_data(db: Session) -> None:
-    if db.query(Machine).count() > 0:
-        return
-    db.add_all([Machine(**data) for data in SEED_MACHINES])
-    db.commit()
+def get_machine(db: Session, organization_id: int, machine_id: int) -> Machine | None:
+    return (
+        db.query(Machine)
+        .filter(Machine.organization_id == organization_id, Machine.id == machine_id)
+        .first()
+    )
 
 
-def get_machines(db: Session):
-    ensure_seed_data(db)
-    return db.query(Machine).order_by(Machine.code.asc()).all()
+def get_machine_by_code(db: Session, organization_id: int, code: str) -> Machine | None:
+    return (
+        db.query(Machine)
+        .filter(
+            Machine.organization_id == organization_id,
+            func.lower(Machine.code) == code.strip().lower(),
+        )
+        .first()
+    )
+
+
+def create_machine(db: Session, organization_id: int, payload: MachineCreate) -> Machine:
+    machine = Machine(organization_id=organization_id, **payload.model_dump())
+    db.add(machine)
+    db.flush()
+    return machine
+
+
+def update_machine(machine: Machine, payload: MachineUpdate) -> list[str]:
+    """Apply the changes and return the names of the fields that changed."""
+    changed = []
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        if getattr(machine, field) != value:
+            setattr(machine, field, value)
+            changed.append(field)
+    if changed:
+        machine.last_check = datetime.now(timezone.utc)
+    return changed
+
+
+def has_history(db: Session, machine: Machine) -> bool:
+    """Whether tickets or maintenance records refer to the device."""
+    in_maintenance = db.query(MaintenanceEvent.id).filter(
+        MaintenanceEvent.machine_id == machine.id
+    )
+    in_tickets = db.query(Ticket.id).filter(
+        Ticket.organization_id == machine.organization_id,
+        Ticket.device_id == machine.code,
+    )
+    return in_maintenance.first() is not None or in_tickets.first() is not None

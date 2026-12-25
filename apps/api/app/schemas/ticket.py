@@ -1,28 +1,34 @@
 """Pydantic schemas for ticket-related endpoints."""
 
 from datetime import datetime
-from typing import List, Literal, Optional
+from typing import Annotated, List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+TicketTitle = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+]
+Priority = Literal["low", "medium", "high", "critical"]
+Status = Literal["open", "in_progress", "resolved", "closed"]
 
 
 class TicketCreate(BaseModel):
     """Schema for creating a ticket."""
 
-    title: str
-    description: Optional[str] = None
-    priority: str = "medium"
-    device_id: Optional[str] = None
-    location: Optional[str] = None
+    title: TicketTitle
+    description: Optional[str] = Field(default=None, max_length=10_000)
+    priority: Priority = "medium"
+    device_id: Optional[str] = Field(default=None, max_length=48)
+    location: Optional[str] = Field(default=None, max_length=120)
 
 
 class TicketUpdate(BaseModel):
     """Schema for updating a ticket."""
 
-    title: Optional[str] = None
-    description: Optional[str] = None
-    status: Optional[str] = None
-    priority: Optional[str] = None
+    title: TicketTitle = None
+    description: Optional[str] = Field(default=None, max_length=10_000)
+    status: Status = None
+    priority: Priority = None
     assignee_id: Optional[int] = None
     root_cause: Optional[str] = None
     recommendation: Optional[str] = None
@@ -46,6 +52,9 @@ class TicketResponse(BaseModel):
     root_cause: Optional[str] = None
     recommendation: Optional[str] = None
     analysis_completed: Optional[datetime] = None
+    created_at: Optional[datetime] = None
+    resolved_at: Optional[datetime] = None
+
 
 class TicketAttachmentResponse(BaseModel):
     """Schema for an uploaded ticket attachment."""

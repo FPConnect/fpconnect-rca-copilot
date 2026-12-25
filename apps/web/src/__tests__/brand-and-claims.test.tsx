@@ -3,8 +3,6 @@ import LandingPage from "@/app/page";
 import DiagnosticPage from "@/app/diagnostic/page";
 import DemonstracaoPage from "@/app/demonstracao/page";
 import { StrategicMoatsContent } from "@/app/strategic-moats/page";
-import { DashboardContent } from "@/app/dashboard/page";
-import MetricsPage from "@/app/metrics/page";
 import { calculateMoatImpact } from "@/lib/strategic-moats";
 import { getAppName } from "@/lib/brand";
 
@@ -131,24 +129,6 @@ describe("display name and commercial claims", () => {
     expect(projection.scenarioValue).toBe(6000);
     expect(projection.boardMessage).toMatch(/Não mede efeito do produto/);
     expect(projection.boardMessage).toMatch(/retorno garantido/);
-  });
-
-  it("labels dashboard figures and trends as illustrative", () => {
-    render(<DashboardContent />);
-
-    expect(screen.getAllByRole("note")).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ textContent: expect.stringMatching(/Dados demonstrativos/) }),
-      ]),
-    );
-    expect(screen.getAllByText("Variação demonstrativa")).toHaveLength(3);
-  });
-
-  it("labels metrics values and trends as illustrative", () => {
-    render(<MetricsPage />);
-
-    expect(screen.getByRole("note")).toHaveTextContent(/dados demonstrativos estáticos/);
-    expect(screen.getAllByText("Variação demonstrativa")).toHaveLength(4);
   });
 
   it("keeps the strategic scenario at zero until assumptions are entered", () => {
