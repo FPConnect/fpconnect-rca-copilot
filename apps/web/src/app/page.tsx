@@ -73,7 +73,7 @@ const copy = {
     pilotEyebrow: "Diagnóstico da documentação",
     pilotTitle: "O que a clínica recebe",
     pilotIntro:
-      "O trabalho é feito por quem tem mais de 13 anos de campo com equipamentos médicos, a partir de fotos das etiquetas e dos laudos que a clínica já tem. Nenhum dado de paciente é usado.",
+      "O trabalho é feito por profissional com CREA ativo e mais de 13 anos de campo com equipamentos médicos, a partir de fotos das etiquetas e dos laudos que a clínica já tem. Nenhum dado de paciente é usado.",
     pilotOutcomes: [
       {
         title: "Pasta organizada",
@@ -98,7 +98,7 @@ const copy = {
     plansTitle: "Escolha pelo tamanho da clínica",
     plansText: "Manutenção, calibração e laudos novos não estão incluídos. Quando faltar algum, indicamos quem pode executar. A decisão da fiscalização é sempre da Vigilância Sanitária.",
     chooseTitle: "Selecione um serviço",
-    planHint: "O valor é informado na proposta, depois de confirmar a quantidade de equipamentos.",
+    planHint: "O valor é informado na proposta, depois de confirmar a quantidade de equipamentos. Emitimos nota fiscal.",
     plans: {
       basic: {
         name: "Até 15 equipamentos",
@@ -173,7 +173,7 @@ const copy = {
     pilotEyebrow: "Records assessment",
     pilotTitle: "What the clinic receives",
     pilotIntro:
-      "The work is done by a professional with over 13 years in the field, using photos of the device labels and the reports the clinic already has. No patient data is used.",
+      "The work is done by a professional with active CREA registration and over 13 years in the field, using photos of the device labels and the reports the clinic already has. No patient data is used.",
     pilotOutcomes: [
       {
         title: "Organized folder",
@@ -198,7 +198,7 @@ const copy = {
     plansTitle: "Choose by clinic size",
     plansText: "Maintenance, calibration and new reports are not included. When one is missing, we indicate who can perform it. Inspection decisions always rest with the health authority.",
     chooseTitle: "Select a service",
-    planHint: "The price is stated in the proposal once the number of devices is confirmed.",
+    planHint: "The price is stated in the proposal once the number of devices is confirmed. We issue an invoice.",
     plans: {
       basic: {
         name: "Up to 15 devices",
