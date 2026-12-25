@@ -49,5 +49,5 @@ def send_registration_code(to: str, code: str, valid_minutes: int, language: str
                 server.starttls(context=context)
             server.login(settings.smtp_username, settings.smtp_password)
             server.send_message(message)
-    except (OSError, smtplib.SMTPException) as exc:
+    except (OSError, UnicodeError, smtplib.SMTPException) as exc:
         raise EmailDeliveryError(type(exc).__name__) from exc

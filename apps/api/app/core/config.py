@@ -89,6 +89,9 @@ class Settings(BaseSettings):
             }
         )
         self.master_email = self.master_email.strip().lower()
+        # Google shows app passwords with non-breaking spaces, which come along when
+        # pasted and cannot be sent in an SMTP login.
+        self.smtp_password = self.smtp_password.replace("\u00a0", " ").strip()
         if self.seed_test_accounts:
             if self.app_env != "development":
                 raise ValueError(
