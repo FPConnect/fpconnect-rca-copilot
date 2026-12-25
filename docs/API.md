@@ -68,6 +68,8 @@ Content-Type: application/json
 Response 201: UserObject
 ```
 
+For the address in `MASTER_EMAIL`, this creates the master account or, if the address already has an account, sets its new password, makes it the master and ends its earlier sessions.
+
 ### Login
 ```
 POST /auth/login

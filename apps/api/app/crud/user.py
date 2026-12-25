@@ -6,6 +6,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
+from app.models.organization import Organization
 from app.models.user import User
 from app.schemas.user import (
     ROLE_ACCESS_LEVELS,
@@ -49,6 +50,31 @@ def create_user(db: Session, user_data: UserCreate) -> User:
     db.commit()
     db.refresh(db_user)
     return db_user
+
+
+def save_master(db: Session, user_data: UserCreate) -> User:
+    """Create or take over the master account. The caller has verified the mailbox."""
+    owner = db.query(Organization).filter(Organization.name == "OPSPECTA").first()
+    if owner is None:
+        owner = Organization(name="OPSPECTA")
+        db.add(owner)
+        db.flush()
+    user = get_user_by_email(db, str(user_data.email))
+    if user is None:
+        user = User(email=str(user_data.email).strip().lower())
+    else:
+        user.token_version += 1  # Ends sessions opened with the previous password.
+    user.hashed_password = hash_password(user_data.password)
+    user.full_name = user_data.full_name or user.full_name
+    user.phone_number = user_data.phone_number or user.phone_number
+    user.role = "master"
+    user.access_level = ROLE_ACCESS_LEVELS["master"]
+    user.is_active = True
+    user.organization_id = owner.id
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
 
 
 def create_managed_user(

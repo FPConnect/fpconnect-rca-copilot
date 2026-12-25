@@ -24,7 +24,13 @@ from app.core.security import (
     validate_password,
     verify_password,
 )
-from app.crud.user import create_user, get_user_by_email, get_user_by_id, update_user
+from app.crud.user import (
+    create_user,
+    get_user_by_email,
+    get_user_by_id,
+    save_master,
+    update_user,
+)
 from app.models.email_verification import EmailVerificationCode
 from app.schemas.user import (
     PasswordChange,
@@ -210,8 +216,14 @@ def _generate_verification_code() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
 
 
+def _is_master_email(email: str) -> bool:
+    return bool(settings.master_email) and email.strip().lower() == settings.master_email
+
+
 def _ensure_registration_allowed(email: str) -> None:
     """Allow self-registration only for explicitly approved production emails."""
+    if _is_master_email(str(email)):
+        return
     if not settings.public_registration_enabled:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -234,8 +246,9 @@ def _validate_user_create(user_data: UserCreate, db: Session) -> None:
             detail={"password": password_errors},
         )
 
-    existing = get_user_by_email(db, user_data.email)
-    if existing:
+    if not _is_master_email(str(user_data.email)) and get_user_by_email(
+        db, user_data.email
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already registered",
@@ -273,7 +286,7 @@ def send_verification_code(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="E-mail delivery is not configured for this deployment",
         )
-    if get_user_by_email(db, email):
+    if not _is_master_email(email) and get_user_by_email(db, email):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already registered",
@@ -328,6 +341,9 @@ def register_verified(
     # Password problems are reported first, so they do not use up the code.
     _validate_user_create(user_data, db)
     _consume_verification_code(db, email, user_data.verification_code)
+    if _is_master_email(email):
+        log.info("master_account_confirmed")
+        return save_master(db, user_data)
     return create_user(db, user_data)
 
 

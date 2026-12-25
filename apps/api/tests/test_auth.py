@@ -434,6 +434,42 @@ def test_expired_code_is_rejected():
     assert _register_with_code("late@example.com", code).status_code == 400
 
 
+def test_only_the_verified_master_mailbox_becomes_master(monkeypatch):
+    monkeypatch.setattr(settings, "public_registration_enabled", False)
+    monkeypatch.setattr(settings, "master_email", "owner@example.com")
+
+    other = client.post("/auth/verification-code", json={"email": "other@example.com"})
+    assert other.status_code == 403
+    code = _request_code("Owner@example.com")
+    wrong = "000000" if code != "000000" else "111111"
+    assert _register_with_code("owner@example.com", wrong).status_code == 400
+    created = _register_with_code("owner@example.com", code)
+
+    assert created.status_code == 201
+    assert (created.json()["role"], created.json()["access_level"]) == ("master", 5)
+    assert created.json()["organization_name"] == "OPSPECTA"
+
+
+def test_master_mailbox_recovers_an_existing_account(monkeypatch):
+    old = {"email": "owner@example.com", "password": "OldPassword123!"}
+    assert client.post("/auth/register", json=old).json()["role"] == "user"
+    session = client.post("/auth/login", json=old).json()["access_token"]
+    monkeypatch.setattr(settings, "master_email", "owner@example.com")
+
+    code = _request_code("owner@example.com")
+    assert _register_with_code("owner@example.com", code).status_code == 201
+
+    revoked = client.get("/auth/me", headers={"Authorization": f"Bearer {session}"})
+    assert revoked.status_code == 401
+    assert client.post("/auth/login", json=old).status_code == 401
+    new = client.post(
+        "/auth/login",
+        json={"email": "owner@example.com", "password": "SecurePass123!"},
+    ).json()["access_token"]
+    me = client.get("/auth/me", headers={"Authorization": f"Bearer {new}"}).json()
+    assert me["role"] == "master"
+
+
 def _create_privileged_user(email: str, role: str, access_level: int) -> str:
     password = "SecurePass123!"
     db = TestingSessionLocal()

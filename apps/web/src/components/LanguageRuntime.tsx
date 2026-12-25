@@ -557,6 +557,8 @@ const PT_TO_EN: Record<string, string> = {
   "Carregando...": "Loading...",
   "Não foi possível carregar os dados.": "Unable to load the data.",
   "Tentar de novo": "Try again",
+  "Mostrar o que foi digitado": "Show what was typed",
+  "Ocultar o que foi digitado": "Hide what was typed",
 };
 
 const EN_TO_PT = Object.fromEntries(

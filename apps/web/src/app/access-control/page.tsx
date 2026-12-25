@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Pencil, ShieldCheck, UserPlus, X } from "lucide-react";
 import AccessGuard from "@/components/AccessGuard";
 import FilterBar from "@/components/FilterBar";
+import PasswordInput from "@/components/PasswordInput";
 import SearchBar from "@/components/SearchBar";
 import { useAuth } from "@/contexts/AuthContext";
 import { api, ApiError, CreateManagedUserPayload, ManagedRole, ManagedUser, Organization } from "@/services/api";
@@ -359,7 +360,7 @@ export default function AccessControlPage() {
                   </select>
                 </label>
               )}
-              <label className="grid gap-1.5 text-sm font-semibold text-slate-700 sm:col-span-2">Senha temporária<input required type="password" minLength={12} maxLength={72} value={createForm.password} onChange={(event) => setCreateForm((current) => ({ ...current, password: event.target.value }))} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100" /><span className="text-xs font-normal text-slate-500">Mínimo de 12 caracteres, com maiúscula, minúscula, número e símbolo.</span></label>
+              <label className="grid gap-1.5 text-sm font-semibold text-slate-700 sm:col-span-2">Senha temporária<PasswordInput required minLength={12} maxLength={72} value={createForm.password} onChange={(event) => setCreateForm((current) => ({ ...current, password: event.target.value }))} className="rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100" /><span className="text-xs font-normal text-slate-500">Mínimo de 12 caracteres, com maiúscula, minúscula, número e símbolo.</span></label>
               <div className="flex justify-end gap-3 border-t border-slate-200 pt-4 sm:col-span-2">
                 <button type="button" onClick={() => setCreateOpen(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
                 <button type="submit" disabled={saving} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-800 disabled:opacity-50">{saving && <Loader2 className="animate-spin" size={16} />}Criar usuário</button>

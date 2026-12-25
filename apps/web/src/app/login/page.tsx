@@ -7,6 +7,7 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { api, ApiError } from "@/services/api";
 import BrandLogo from "@/components/BrandLogo";
+import PasswordInput from "@/components/PasswordInput";
 
 const registrationEnabled = process.env.NEXT_PUBLIC_REGISTRATION_ENABLED === "true";
 
@@ -173,9 +174,8 @@ export default function LoginPage() {
             autoComplete="email"
             required
           />
-          <input
+          <PasswordInput
             className="min-h-12 w-full rounded-xl border border-[#d8e2e2] bg-[#f9fbfa] px-4 py-2 outline-none focus:border-[#0a827b] focus:ring-2 focus:ring-[#0a827b]/20"
-            type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder="Senha"
@@ -190,9 +190,8 @@ export default function LoginPage() {
           )}
 
           {isRegister && (
-            <input
+            <PasswordInput
               className="min-h-12 w-full rounded-xl border border-[#d8e2e2] bg-[#f9fbfa] px-4 py-2 outline-none focus:border-[#0a827b] focus:ring-2 focus:ring-[#0a827b]/20"
-              type="password"
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
               placeholder="Confirmar senha"

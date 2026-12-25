@@ -82,7 +82,10 @@ Account permissions are enforced by the API, not only by the web interface:
 | `user` | 2 | No account administration | Standard operational workflows |
 | `visitor` | 1 | No account administration | Read only |
 
-No API route creates or assigns another `master`. Administrators cannot change
+The `master` account belongs to the mailbox named in `MASTER_EMAIL`: its owner
+opens the registration form, confirms the e-mailed code and chooses the password.
+Repeating these steps recovers the account. No other route creates or assigns a
+`master`. Administrators cannot change
 their own role or manage an account at the same or a higher level. Disabling an
 account or changing its role increments its session version, which revokes its
 existing access and refresh tokens. Administrative changes are recorded in the

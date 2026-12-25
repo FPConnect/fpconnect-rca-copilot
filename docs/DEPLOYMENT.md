@@ -42,6 +42,7 @@ Deploy the full stack for free using managed cloud services — no server manage
    SEED_TEST_ACCOUNTS=false
    PUBLIC_REGISTRATION_ENABLED=false
    REGISTRATION_ALLOWED_EMAILS=[]
+   MASTER_EMAIL=<mailbox of the master account>
    SMTP_HOST=smtp.gmail.com
    SMTP_PORT=587
    SMTP_USERNAME=<mailbox that sends the registration codes>
