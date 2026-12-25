@@ -409,7 +409,7 @@ const PT_TO_EN: Record<string, string> = {
   "Datas que não puderam ser lidas": "Dates that could not be read",
   "Nenhum item encontrado.": "No items found.",
   "A tela mostra os primeiros 200 itens. O arquivo em Excel traz todos.": "The screen shows the first 200 items. The Excel file has all of them.",
-  "Falta algum campo mínimo do registro de assistência técnica (RDC 665/2022, art. 129).": "A minimum field of the technical service record is missing (RDC 665/2022, art. 129).",
+  "Falta algum campo mínimo do registro de assistência técnica.": "A minimum field of the technical service record is missing.",
   "Mesmo código ou defeito em mais de uma OS do mesmo modelo.": "Same code or fault in more than one order for the same model.",
   "Mesmo equipamento, mesmo código ou defeito, dentro do prazo escolhido.": "Same device, same code or fault, within the chosen period.",
   "O texto traz palavras como choque, fumaça ou paciente. A busca pode deixar passar casos.": "The text contains words such as shock, smoke, or patient. The search can miss cases.",

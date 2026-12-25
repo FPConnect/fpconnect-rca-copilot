@@ -15,7 +15,7 @@ export const organizationJsonLd = {
       logo: `${SITE_URL}/brand/opspecta-logo.png`,
       image: `${SITE_URL}/brand/opspecta-hero.png`,
       description:
-        "Documentação dos equipamentos pronta para a Vigilância: inventário, situação dos laudos e minuta do plano da RDC 509 para clínicas. Empresa MedTech de Itajaí, SC.",
+        "Documentação dos equipamentos pronta para inspeções: inventário, situação dos laudos e minuta do plano de gerenciamento para clínicas.",
       foundingDate: "2025",
       address: {
         "@type": "PostalAddress",
@@ -23,7 +23,7 @@ export const organizationJsonLd = {
         addressRegion: "SC",
         addressCountry: "BR",
       },
-      areaServed: "BR",
+      areaServed: "Worldwide",
       contactPoint: {
         "@type": "ContactPoint",
         telephone: "+55-47-99678-9861",

@@ -130,7 +130,7 @@ export default function RecursosPage() {
         </div>
       </section>
       <footer className="mx-auto max-w-[1080px] px-5 py-8 text-sm text-slate-600 sm:px-8">
-        © {new Date().getFullYear()} OPSPECTA · Documentação dos equipamentos pronta para a Vigilância.
+        © {new Date().getFullYear()} OPSPECTA · Documentação dos equipamentos pronta para inspeções.
       </footer>
     </main>
   );
