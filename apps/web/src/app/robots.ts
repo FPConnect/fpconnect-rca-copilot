@@ -21,6 +21,7 @@ export default function robots(): MetadataRoute.Robots {
           "/tickets",
           "/machines",
           "/analyze",
+          "/service-orders",
           "/settings",
           "/access-control",
           "/alerts",

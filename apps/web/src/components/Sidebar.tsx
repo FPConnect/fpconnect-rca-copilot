@@ -15,6 +15,7 @@ import {
   Ticket,
   BookOpenCheck,
   FileCheck2,
+  FileSpreadsheet,
   X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -28,6 +29,7 @@ const navItems = [
   { href: "/health-checks", label: "Health Checks", icon: HeartPulse },
   { href: "/alerts", label: "Alertas", icon: Bell },
   { href: "/tickets", label: "Tickets", icon: Ticket },
+  { href: "/service-orders", label: "Análise de OS", icon: FileSpreadsheet },
   { href: "/metrics", label: "Métricas", icon: BarChart2 },
   { href: "/maintenance", label: "Manutenção", icon: Wrench },
   { href: "/playbooks", label: "Playbooks", icon: BookOpenCheck },

@@ -17,6 +17,7 @@ from app.api.routes import (
     machines,
     notifications,
     playbooks,
+    service_orders,
     tickets,
     users,
 )
@@ -107,6 +108,9 @@ app.include_router(analyze.router, prefix="/analyze", tags=["clinical-diagnosis"
 app.include_router(playbooks.router, prefix="/playbooks", tags=["playbooks"])
 app.include_router(contracts.router, prefix="/contracts", tags=["contracts"])
 app.include_router(enterprise.router, prefix="/enterprise", tags=["enterprise"])
+app.include_router(
+    service_orders.router, prefix="/service-orders", tags=["service-orders"]
+)
 app.include_router(users.router, prefix="/users", tags=["users"])
 
 

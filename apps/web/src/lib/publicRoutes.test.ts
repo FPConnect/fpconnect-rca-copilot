@@ -19,6 +19,7 @@ describe("OPSPECTA public marketing routes", () => {
   it.each([
     "/dashboard",
     "/tickets",
+    "/service-orders",
     "/settings",
     "/maintenance",
     "/api/session",
