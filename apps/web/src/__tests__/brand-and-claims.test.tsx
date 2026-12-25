@@ -37,7 +37,7 @@ describe("display name and commercial claims", () => {
       expect(wordmark).toHaveClass("brand-wordmark");
       expect(wordmark).toHaveTextContent("OPSPECTA");
     });
-    expect(screen.getByRole("heading", { level: 1, name: "Suas OS e códigos de erro apontam a causa provável da falha" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Documentação dos equipamentos pronta para a Vigilância" })).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner]")).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner] img"))
       .toHaveAttribute("src", expect.stringContaining("opspecta-brand-banner.jpg"));
@@ -54,25 +54,25 @@ describe("display name and commercial claims", () => {
     expect(document.documentElement).toHaveAttribute("lang", "pt-BR");
     expect(screen.queryByText("Amostra inicial de tickets")).not.toBeInTheDocument();
     expect(screen.queryByText("20")).not.toBeInTheDocument();
-    expect(screen.getByText("Até 300")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Diagnóstico de suporte Escopo inicial$/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Piloto de indicadores Oferta recomendada$/ })).toBeInTheDocument();
+    expect(screen.getByText("Até 30")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Até 15 equipamentos Clínica pequena$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^16 a 30 equipamentos Clínica maior$/ })).toBeInTheDocument();
     expect(screen.queryByText("Basic")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /^Piloto de indicadores Oferta recomendada$/ }));
-    expect(screen.getByText(/Até 300 OS/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^16 a 30 equipamentos Clínica maior$/ }));
+    expect(screen.getByText(/para clínicas com 16 a 30 equipamentos/)).toBeInTheDocument();
     expect(screen.queryByText(/R\$/)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "English" }));
     expect(document.documentElement).toHaveAttribute("lang", "en-US");
     expect(JSON.parse(localStorage.getItem("fpconnect_system_preferences") ?? "{}"))
       .toEqual(expect.objectContaining({ language: "en-US" }));
-    expect(screen.getByText("Metrics pilot reference")).toBeInTheDocument();
-    expect(screen.getByText("Up to 300")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Metrics pilot Recommended offer$/ })).toBeInTheDocument();
+    expect(screen.getByText("Assessment for clinics")).toBeInTheDocument();
+    expect(screen.getByText("Up to 30")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^16 to 30 devices Larger clinic$/ })).toBeInTheDocument();
     expect(document.querySelector("[data-brand-banner] img"))
       .toHaveAttribute("src", expect.stringContaining("opspecta-brand-banner-en.png"));
-    expect(screen.getByAltText("OPSPECTA - Diagnostic copilot for medical equipment"))
+    expect(screen.getByAltText("OPSPECTA - Equipment records ready for health inspections"))
       .toBeInTheDocument();
     expect(screen.queryByText(/per month/i)).not.toBeInTheDocument();
   });
@@ -83,32 +83,32 @@ describe("display name and commercial claims", () => {
 
     expect(screen.getByRole("heading", {
       level: 2,
-      name: "O que sua equipe pode aprender com uma amostra de OS",
+      name: "O que a clínica recebe",
     })).toBeInTheDocument();
-    expect(screen.getByText(/dashboard e uma triagem estruturada/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Conhecer o diagnóstico de entrada" })).toHaveAttribute("href", "/diagnostic");
+    expect(screen.getByText(/Nenhum dado de paciente é usado/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Conhecer o diagnóstico" })).toHaveAttribute("href", "/diagnostic");
     expect(screen.queryByText("Demonstração não é resultado medido.")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "English" }));
 
     expect(screen.getByRole("heading", {
       level: 2,
-      name: "What your team can learn from a service-order sample",
+      name: "What the clinic receives",
     })).toBeInTheDocument();
-    expect(screen.getByText(/dashboard and structured triage/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Explore the entry diagnostic" })).toHaveAttribute("href", "/diagnostic");
+    expect(screen.getByText(/No patient data is used/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explore the assessment" })).toHaveAttribute("href", "/diagnostic");
     expect(screen.queryByText("A demonstration is not a measured result.")).not.toBeInTheDocument();
   });
 
   it("uses the same language preference for the diagnostic content and brand", () => {
     render(<DiagnosticPage />);
     fireEvent.click(screen.getByRole("button", { name: "EN" }));
-    expect(screen.getByRole("heading", { name: "Find failure patterns before spending more on maintenance." })).toBeInTheDocument();
-    expect(screen.getAllByLabelText("OPSPECTA - Diagnostic copilot for medical equipment").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "Equipment records ready for health inspections." })).toBeInTheDocument();
+    expect(screen.getAllByLabelText("OPSPECTA - Equipment records ready for health inspections").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "PT" }));
-    expect(screen.getByRole("heading", { name: "Encontre padrões de falha antes de investir em mais manutenção." })).toBeInTheDocument();
-    expect(screen.getAllByLabelText("OPSPECTA - Copiloto de diagnóstico para equipamentos médicos").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "Documentação dos equipamentos pronta para a Vigilância." })).toBeInTheDocument();
+    expect(screen.getAllByLabelText("OPSPECTA - Documentação dos equipamentos pronta para a Vigilância").length).toBeGreaterThan(0);
   });
 
   it("keeps the illustrative-data and privacy caveats on the detailed demonstration page", () => {

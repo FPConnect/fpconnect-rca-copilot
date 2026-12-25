@@ -15,7 +15,7 @@ export const organizationJsonLd = {
       logo: `${SITE_URL}/brand/opspecta-logo.png`,
       image: `${SITE_URL}/brand/opspecta-hero.png`,
       description:
-        "Copiloto de diagnóstico para equipamentos médicos: ordens de serviço e códigos de erro apontam a causa provável. Empresa MedTech de Itajaí, SC.",
+        "Documentação dos equipamentos pronta para a Vigilância: inventário, situação dos laudos e minuta do plano da RDC 509 para clínicas. Empresa MedTech de Itajaí, SC.",
       foundingDate: "2025",
       address: {
         "@type": "PostalAddress",

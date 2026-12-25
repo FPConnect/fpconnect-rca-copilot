@@ -4,34 +4,34 @@ import { ArrowRight, BarChart3, CheckCircle2, ClipboardList, FileCheck2, ShieldC
 import BrandLogo from "@/components/BrandLogo";
 
 export const metadata: Metadata = {
-  title: "Soluções de inteligência operacional MedTech | OPSPECTA",
-  description: "Diagnósticos e pilotos de indicadores para histórico de manutenção, qualidade de OS e gargalos de serviço. Conheça também as novas soluções em avaliação.",
+  title: "Serviços para clínicas | OPSPECTA",
+  description: "Documentação dos equipamentos para a Vigilância Sanitária e análise de ordens de serviço e códigos de erro.",
   alternates: { canonical: "/solucoes" },
   openGraph: {
-    title: "Soluções OPSPECTA | Inteligência operacional em serviços MedTech",
-    description: "Comece pelo diagnóstico de dados e avalie soluções complementares para qualidade de OS, gargalos e reincidências.",
+    title: "Serviços OPSPECTA para clínicas",
+    description: "Comece pela documentação dos equipamentos conforme a RDC 509/2021.",
     url: "/solucoes",
   },
 };
 
 const now = [
   {
-    name: "Diagnóstico de histórico de serviços",
-    category: "Oferta de entrada · escopo de referência",
-    context: "Para equipes que têm ordens de serviço, mas não sabem se seus dados sustentam decisões.",
-    details: "Até 100 OS de uma fonte; entrevista de entendimento; análise de completude, recorrências e gargalos investigáveis; relatório e prioridades a validar.",
-    timeline: "Referência: 5 dias úteis, após confirmação de escopo e dados.",
-    button: "Solicitar enquadramento",
+    name: "Documentação dos equipamentos pronta para a Vigilância",
+    category: "Oferta principal",
+    context: "Para clínicas que precisam mostrar o controle dos equipamentos conforme a RDC 509/2021.",
+    details: "Inventário, situação de preventivas, calibrações e laudos, minuta do plano de gerenciamento e lista do que falta resolver.",
+    timeline: "Referência: 7 dias úteis após o envio das fotos e dos registros.",
+    button: "Conhecer o diagnóstico",
     href: "/diagnostic",
   },
   {
-    name: "Piloto de indicadores operacionais",
-    category: "Piloto · escopo de referência",
-    context: "Para líderes de operações de assistência técnica que precisam visualizar o que acontece entre a abertura e o encerramento.",
-    details: "Até 300 OS; uma fonte, equipe ou linha de serviços; revisão da qualidade dos registros, indicadores selecionados, dashboard e discussão técnica dos resultados.",
-    timeline: "Referência: 10 dias úteis, sujeito à viabilidade e critérios de aceite.",
-    button: "Conhecer o piloto",
-    href: "/",
+    name: "Análise de OS e códigos de erro",
+    category: "Serviço extra",
+    context: "Para equipes que têm registros de falhas e querem saber o que se repete.",
+    details: "Lemos os registros enviados, apontamos falhas repetidas e organizamos hipóteses para a equipe técnica revisar.",
+    timeline: "Prazo definido após conferir os registros.",
+    button: "Ver exemplo fictício",
+    href: "/demonstracao",
   },
 ];
 
@@ -72,12 +72,11 @@ export default function SolucoesPage() {
 
       <section className="marketing-hero bg-[#071a3d] px-5 py-16 text-white sm:px-8">
         <div className="mx-auto max-w-[1120px]">
-          <span className="rounded-full border border-[#18c8c0]/50 px-4 py-2 text-sm font-bold text-[#5ee9e0]">Soluções OPSPECTA · serviços analíticos B2B</span>
-          <h1 className="mt-7 max-w-4xl text-4xl font-black leading-tight sm:text-5xl">Históricos técnicos que ajudam a priorizar decisões.</h1>
+          <span className="rounded-full border border-[#18c8c0]/50 px-4 py-2 text-sm font-bold text-[#5ee9e0]">Serviços OPSPECTA para clínicas</span>
+          <h1 className="mt-7 max-w-4xl text-4xl font-black leading-tight sm:text-5xl">Documentação dos equipamentos pronta para a Vigilância.</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-200">
-            Nossa proposta é complementar seus sistemas e especialistas: qualificar registros de serviços MedTech,
-            organizar evidências e investigar gargalos, sem substituir manutenção física, diagnóstico clínico
-            ou decisões técnicas dos profissionais responsáveis.
+            Organizamos o inventário, os laudos e o plano de gerenciamento da clínica e mostramos o que falta.
+            Não substituímos a manutenção, o diagnóstico clínico nem as decisões dos profissionais responsáveis.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/demonstracao" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-[#18c8c0] px-5 py-3 font-bold text-[#66efe5] hover:bg-white/10">
@@ -166,7 +165,7 @@ export default function SolucoesPage() {
         </div>
       </section>
       <footer className="border-t border-slate-200 bg-white px-5 py-8 text-sm text-slate-600 sm:px-8">
-        <div className="mx-auto max-w-[1120px]">© {new Date().getFullYear()} OPSPECTA · Copiloto de diagnóstico para equipamentos médicos.</div>
+        <div className="mx-auto max-w-[1120px]">© {new Date().getFullYear()} OPSPECTA · Documentação dos equipamentos pronta para a Vigilância.</div>
       </footer>
     </main>
   );
