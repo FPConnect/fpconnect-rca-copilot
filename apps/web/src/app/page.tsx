@@ -282,7 +282,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <main className="brand-surface app-viewport bg-white text-[#071a3d]" data-no-translate>
+    <main className="brand-surface app-viewport bg-white text-[#07172c]" data-no-translate>
       <section className="landing-hero relative overflow-hidden bg-[#07172c] text-white">
         <div className="landing-orbits pointer-events-none absolute inset-0" aria-hidden="true">
           <span /><span /><span />
@@ -326,7 +326,7 @@ export default function LandingPage() {
               <div data-motion className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href={`https://wa.me/5547996789861?text=${encodeURIComponent(locale === "pt" ? "Olá! Quero conversar sobre a documentação dos meus equipamentos." : "Hello! I would like to discuss my equipment records.")}`}
-                  className="motion-arrow motion-lift inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#8ce7dc] px-6 font-bold text-[#07172c] transition hover:bg-[#b2fff3]"
+                  className="motion-arrow motion-lift inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#18c8c0] px-6 font-bold text-[#07172c] transition hover:bg-[#39ddd5]"
                 >
                   <MessageCircle size={19} aria-hidden="true" />
                   {t.cta}
@@ -410,7 +410,7 @@ export default function LandingPage() {
           </div>
           <Link
             href="/diagnostic"
-            className="motion-arrow motion-lift mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#18c8c0] px-6 font-black text-[#071a3d] transition hover:bg-[#39ddd5]"
+            className="motion-arrow motion-lift mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#18c8c0] px-6 font-black text-[#07172c] transition hover:bg-[#39ddd5]"
           >
             {t.pilotCta}
             <ArrowRight size={18} aria-hidden="true" />
@@ -420,12 +420,12 @@ export default function LandingPage() {
 
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <h2 data-motion className="text-4xl font-black text-[#071a3d]">{t.processTitle}</h2>
+          <h2 data-motion className="text-4xl font-black text-[#07172c]">{t.processTitle}</h2>
           <div className="mt-10 grid gap-8 md:grid-cols-3">
             {t.process.map((step, index) => (
               <article key={step.number} data-motion className="border-t border-[#92d9d0] pt-6" style={{ transitionDelay: `${index * 80}ms` }}>
                 <span className="text-sm font-black text-[#0a7f86]">{step.number}</span>
-                <h3 className="mt-3 text-2xl font-black text-[#071a3d]">{step.title}</h3>
+                <h3 className="mt-3 text-2xl font-black text-[#07172c]">{step.title}</h3>
                 <p className="mt-3 leading-7 text-slate-600">{step.text}</p>
               </article>
             ))}
@@ -441,10 +441,10 @@ export default function LandingPage() {
             <p className="mt-3 leading-7 text-slate-700">{t.resourceDescription}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/recursos" className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-[#071a3d] px-5 py-3 font-bold text-white hover:bg-[#0a7f86]">
+            <Link href="/recursos" className="inline-flex min-h-12 w-full sm:w-auto sm:min-w-[210px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#07172c] px-5 py-3 font-bold text-white hover:bg-[#0a7f86]">
               {t.resourceLink}<ArrowRight size={17} aria-hidden="true" />
             </Link>
-            <Link href="/solucoes" className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-lg border border-[#071a3d] px-5 py-3 font-bold text-[#071a3d] hover:bg-[#e8fbf9]">
+            <Link href="/solucoes" className="inline-flex min-h-12 w-full sm:w-auto sm:min-w-[210px] shrink-0 items-center justify-center gap-2 rounded-lg border border-[#07172c] px-5 py-3 font-bold text-[#07172c] hover:bg-[#e8fbf9]">
               {t.solutionsLink}<ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
@@ -455,7 +455,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div data-motion className="max-w-4xl">
             <p className="text-sm font-black uppercase text-[#0a7f86]">{t.chooseTitle}</p>
-            <h2 className="mt-3 text-4xl font-black text-[#071a3d]">{t.plansTitle}</h2>
+            <h2 className="mt-3 text-4xl font-black text-[#07172c]">{t.plansTitle}</h2>
             <p className="mt-5 text-lg leading-8 text-slate-600">{t.plansText}</p>
           </div>
 
@@ -473,8 +473,8 @@ export default function LandingPage() {
                   style={{ transitionDelay: `${planOrder.indexOf(planKey) * 70}ms` }}
                   className={`motion-lift min-h-28 rounded-2xl border p-5 text-left transition ${
                     selected
-                      ? "border-[#0a7f86] bg-[#071a33] text-white shadow-md"
-                      : "border-slate-300 bg-white text-[#071a3d] hover:border-[#0a7f86]"
+                      ? "border-[#0a7f86] bg-[#07172c] text-white shadow-md"
+                      : "border-slate-300 bg-white text-[#07172c] hover:border-[#0a7f86]"
                   }`}
                 >
                   <span className="block font-black">{plan.name}</span>
@@ -487,7 +487,7 @@ export default function LandingPage() {
           <div data-motion className="mt-8 grid gap-8 rounded-2xl border border-[#dfeae7] bg-white p-7 lg:grid-cols-[1fr_0.8fr] lg:p-9">
             <div>
               <p className="text-sm font-bold uppercase text-[#0a7f86]">{active.label}</p>
-              <h3 className="mt-3 text-3xl font-black text-[#071a3d]">{active.name}</h3>
+              <h3 className="mt-3 text-3xl font-black text-[#07172c]">{active.name}</h3>
               <p className="mt-4 max-w-2xl leading-7 text-slate-600">{active.description}</p>
               <div className="mt-7 space-y-3">
                 {active.included.map((item) => (
@@ -502,7 +502,7 @@ export default function LandingPage() {
               <p className="max-w-md text-base leading-7 text-slate-600">{t.planHint}</p>
               <Link
                 href={`https://wa.me/5547996789861?text=${encodeURIComponent(locale === "pt" ? `Olá! Quero conversar com a OPSPECTA sobre: ${active.name}.` : `Hello! I would like to discuss ${active.name} with OPSPECTA.`)}`}
-                className="motion-arrow motion-lift mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#18c8c0] px-6 font-black text-[#071a3d] transition hover:bg-[#39ddd5]"
+                className="motion-arrow motion-lift mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#18c8c0] px-6 font-black text-[#07172c] transition hover:bg-[#39ddd5]"
               >
                 {active.cta}
                 <ArrowRight size={18} aria-hidden="true" />
