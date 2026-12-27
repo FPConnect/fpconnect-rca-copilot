@@ -364,7 +364,7 @@ export default function LandingPage() {
             </div>
             <div data-motion="scale" className="relative mx-auto w-full max-w-[620px]">
               <div className="landing-image relative overflow-hidden rounded-[1.75rem] border border-white/20">
-                <Image src="/brand/opspecta-hero.png" alt={t.heroAlt} width={1672} height={941} priority sizes="(max-width: 660px) calc(133.34vw - 53.34px), 827px" className="aspect-[4/3] w-full object-cover object-[72%_center]" />
+                <Image src="/brand/opspecta-hero.png" alt={t.heroAlt} width={1672} height={941} priority sizes="(max-width: 660px) calc(133.34vw - 53.34px), 827px" className="aspect-[16/9] w-full object-cover object-[72%_center]" />
               </div>
               <div className="relative mx-auto -mt-7 aspect-[22/5] w-[88%] overflow-hidden rounded-xl border border-white/70 bg-white shadow-xl" data-brand-banner>
                 <Image src={brandBannerSrc} alt={`${APP_NAME} - ${t.brandTagline}`} fill sizes="(max-width: 660px) 88vw, 546px" className="object-contain" />
@@ -441,7 +441,7 @@ export default function LandingPage() {
             <p className="mt-3 leading-7 text-slate-700">{t.resourceDescription}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/recursos" className="inline-flex min-h-12 w-full sm:w-auto sm:min-w-[210px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#07172c] px-5 py-3 font-bold text-white hover:bg-[#0a7f86]">
+            <Link href="/recursos" className="inline-flex min-h-12 w-full sm:w-auto sm:min-w-[210px] shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent bg-[#07172c] px-5 py-3 font-bold text-white hover:bg-[#0a7f86]">
               {t.resourceLink}<ArrowRight size={17} aria-hidden="true" />
             </Link>
             <Link href="/solucoes" className="inline-flex min-h-12 w-full sm:w-auto sm:min-w-[210px] shrink-0 items-center justify-center gap-2 rounded-lg border border-[#07172c] px-5 py-3 font-bold text-[#07172c] hover:bg-[#e8fbf9]">
