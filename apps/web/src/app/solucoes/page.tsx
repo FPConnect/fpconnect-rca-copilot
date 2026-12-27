@@ -58,7 +58,7 @@ const exploring = [
 
 export default function SolucoesPage() {
   return (
-    <main className="brand-surface marketing-page min-h-screen bg-[#f5f8fa] text-[#071a3d]">
+    <main className="brand-surface marketing-page min-h-screen bg-[#f5f8fa] text-[#07172c]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <Link href="/" aria-label="Página inicial da OPSPECTA"><BrandLogo /></Link>
@@ -70,22 +70,22 @@ export default function SolucoesPage() {
         </div>
       </header>
 
-      <section className="marketing-hero bg-[#071a3d] px-5 py-16 text-white sm:px-8">
+      <section className="marketing-hero bg-[#07172c] px-5 py-16 text-white sm:px-8">
         <div className="mx-auto max-w-[1120px]">
           <span className="rounded-full border border-[#18c8c0]/50 px-4 py-2 text-sm font-bold text-[#5ee9e0]">Serviços OPSPECTA para clínicas, laboratórios e hospitais</span>
-          <h1 className="mt-7 max-w-4xl text-4xl font-black leading-tight sm:text-5xl">Documentação dos equipamentos pronta para inspeções.</h1>
+          <h1 className="mt-7 max-w-4xl text-4xl font-black leading-[1.18] sm:text-5xl">Documentação dos equipamentos pronta para inspeções.</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-200">
             Organizamos o inventário, os laudos e o plano de gerenciamento e mostramos o que falta.
             Não substituímos a manutenção, o diagnóstico clínico nem as decisões dos profissionais responsáveis.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/demonstracao" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-[#18c8c0] px-5 py-3 font-bold text-[#66efe5] hover:bg-white/10">
+            <Link href="/demonstracao" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-white/30 px-5 py-3 font-bold text-white hover:border-[#18c8c0]">
               Ver exemplo fictício <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link href="/diagnostic" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#18c8c0] px-5 py-3 font-black text-[#071a3d] hover:bg-[#43e0d9]">
+            <Link href="/diagnostic" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#18c8c0] px-5 py-3 font-black text-[#07172c] hover:bg-[#39ddd5]">
               Explorar diagnóstico <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link href="/recursos" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-white/70 px-5 py-3 font-bold hover:bg-white/10">
+            <Link href="/recursos" className="inline-flex min-h-12 items-center gap-2 px-2 py-3 font-bold text-[#a2dcd7] hover:text-white">
               Checklist gratuito de OS
             </Link>
           </div>
@@ -110,7 +110,7 @@ export default function SolucoesPage() {
               <p className="mt-3 leading-7 text-slate-700">{offer.context}</p>
               <p className="mt-4 border-l-4 border-[#18c8c0] pl-4 leading-7 text-slate-700">{offer.details}</p>
               <p className="mt-4 text-sm font-semibold text-slate-600">{offer.timeline}</p>
-              <Link href={offer.href} className="mt-6 inline-flex min-h-11 items-center gap-2 font-bold text-[#075c63] underline underline-offset-4 hover:text-[#071a3d]">
+              <Link href={offer.href} className="mt-6 inline-flex min-h-11 items-center gap-2 font-bold text-[#075c63] underline underline-offset-4 hover:text-[#07172c]">
                 {offer.button} <ArrowRight size={17} aria-hidden="true" />
               </Link>
             </article>
@@ -159,7 +159,7 @@ export default function SolucoesPage() {
         <div className="mt-10">
           <h2 className="text-2xl font-black">Quer discutir qual escopo faz sentido?</h2>
           <p className="mt-3 max-w-3xl leading-7 text-slate-700">Começamos entendendo a situação da operação e a qualidade dos dados disponíveis; não há necessidade de contratar uma plataforma antes dessa avaliação.</p>
-          <Link href="/diagnostic" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#071a3d] px-5 py-3 font-bold text-white hover:bg-[#0a7f86]">
+          <Link href="/diagnostic" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#07172c] px-5 py-3 font-bold text-white hover:bg-[#0a7f86]">
             Conhecer o diagnóstico <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
