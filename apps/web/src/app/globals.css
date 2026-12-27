@@ -5,6 +5,10 @@
 :root {
   --font-brand-display: "Sora Variable", "Avenir Next", "Segoe UI", sans-serif;
   --font-brand-text: "Manrope Variable", "Segoe UI", sans-serif;
+  --brand-navy: #07172c;
+  --brand-primary: #18c8c0;
+  --brand-primary-hover: #39ddd5;
+  --brand-focus: #0a7f86;
 }
 
 @layer components {
@@ -16,6 +20,10 @@
     font-family: var(--font-brand-display);
     letter-spacing: 0;
     text-rendering: geometricPrecision;
+  }
+
+  .brand-surface :where(h1, h2) {
+    text-wrap: balance;
   }
 
   .brand-wordmark {
@@ -49,7 +57,7 @@ body {
 }
 
 .landing-hero {
-  background-image: radial-gradient(ellipse at 82% 30%, #154c55 0%, #07172c 52%);
+  background-image: radial-gradient(ellipse at 82% 30%, #154c55 0%, var(--brand-navy) 52%);
 }
 
 .landing-orbits span {
@@ -75,11 +83,14 @@ body {
 }
 
 .landing-image {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
   box-shadow: 0 30px 90px rgb(0 0 0 / 24%);
 }
 
 .landing-pilot {
-  background-image: radial-gradient(ellipse at 100% 0%, #154c55 0%, #07172c 55%);
+  background-image: radial-gradient(ellipse at 100% 0%, #154c55 0%, var(--brand-navy) 55%);
 }
 
 .marketing-page {
@@ -93,7 +104,7 @@ body {
 .marketing-hero {
   background-image:
     repeating-radial-gradient(circle at 88% 20%, transparent 0 70px, rgb(140 231 220 / 10%) 71px 72px),
-    radial-gradient(ellipse at 95% 0%, #155058, #07172c 60%);
+    radial-gradient(ellipse at 95% 0%, #155058, var(--brand-navy) 60%);
 }
 
 .marketing-page .marketing-resource-hero {
@@ -104,12 +115,16 @@ body {
   letter-spacing: -0.025em;
 }
 
+.marketing-page h1 {
+  line-height: 1.18;
+}
+
 .marketing-page article {
   border-radius: 1rem;
 }
 
 .brand-surface :where(a, button, input):focus-visible {
-  outline: 3px solid #0a827b;
+  outline: 3px solid var(--brand-focus);
   outline-offset: 3px;
 }
 
@@ -282,7 +297,7 @@ html.dark .app-theme textarea::placeholder {
 
   .motion-lift:hover {
     transform: translateY(-3px);
-    box-shadow: 0 16px 36px rgb(7 26 61 / 10%);
+    box-shadow: 0 16px 36px rgb(7 23 44 / 10%);
   }
 
   .motion-arrow svg {
